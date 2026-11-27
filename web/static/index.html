@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Console Buckets — Ward-Beck Systems (WBSps.ca) Modular Audio Shell</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Michroma&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Header & Master Telemetry Bar -->
+  <header class="top-header">
+    <div class="brand-section">
+      <div class="brand-badge">WBS</div>
+      <div class="brand-title">
+        <h1>WARD-BECK SYSTEMS</h1>
+        <p>Console Buckets — Modular Audio Core & Processing Shell</p>
+      </div>
+    </div>
+
+    <!-- Master View Switcher -->
+    <div class="view-mode-switcher">
+      <button class="view-mode-btn" id="btnViewFocus" title="Focus view: JUST this fader and channel">
+        <span>🎚️</span> THIS CHANNEL
+      </button>
+      <button class="view-mode-btn" id="btnViewConsole" title="Full aggregated console session with channel strips">
+        <span>📻</span> CHANNEL DESK
+      </button>
+      <button class="view-mode-btn" id="btnViewBuckets" title="Modular Console Buckets with Sound Card I/O & Drag Patching">
+        <span>🎛️</span> CONSOLE BUCKETS
+      </button>
+      <button class="view-mode-btn" id="btnViewModule" title="Single module detailed view with Daven knobs & schematic">
+        <span>🔍</span> MODULE ZOOM
+      </button>
+      <button class="view-mode-btn" id="btnViewRouter" title="R6400 Broadcast Crosspoint Router & Field Virtual Panels">
+        <span>🔀</span> MATRIX ROUTER
+      </button>
+      <button class="view-mode-btn" id="btnViewMatrix" title="Complete parameter table & JSON inspector">
+        <span>📊</span> PARAM MATRIX
+      </button>
+    </div>
+
+    <div class="header-status-group">
+      <button class="btn-power-audio" id="btnAudioPower" title="Power on real-time sound card audio core">
+        <span class="power-icon">▶</span> START AUDIO CORE
+      </button>
+
+      <div class="status-pill" title="Audio Core Engine">
+        <span class="status-indicator-dot online" id="statusDot"></span>
+        <span id="statusText">WEB AUDIO CORE</span>
+      </div>
+
+      <div class="status-pill" title="Web Remote Console URL & Control Socket">
+        <span class="status-indicator-dot online"></span>
+        <span>URL:</span>
+        <a href="http://127.0.0.1:8030" id="headerWebUrl" target="_blank" style="color: var(--wbs-gold); text-decoration: none; font-weight: 700;">http://127.0.0.1:8030</a>
+        <span style="margin-left: 6px; color: var(--wbs-text-dim); font-size: 10px;">(TCP: :8032)</span>
+      </div>
+
+      <div class="status-pill" title="Audio Sample Rate & Latency">
+        <span>Rate:</span>
+        <strong id="metaRateTop" style="color: var(--wbs-gold);">48 kHz</strong>
+      </div>
+
+      <div class="status-pill" title="Total Running Processors">
+        <span>Populated:</span>
+        <strong id="instanceCount" style="color: var(--led-green);">8 Processors</strong>
+      </div>
+
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <select id="selectModule" class="params-search-input" style="width: 150px; padding: 4px 6px;">
+          <!-- Populated from catalog -->
+        </select>
+        <button class="btn-header-action" id="btnLaunchStandalone" title="Launch native standalone application">
+          <span>▶</span> Launch Native
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Running Instance Strip (Tabs for quick jumping) -->
+  <nav class="instance-strip">
+    <span class="instance-strip-label">QUICK MODULE SELECT:</span>
+    <div class="instance-tabs" id="instanceTabs">
+      <!-- Injected via app.js -->
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="main-workspace">
+
+    <!-- =====================================================================
+         0. CONSOLE BUCKETS MODULAR SHELL (PRIMARY VIEW)
+         ===================================================================== -->
+    <section class="console-buckets-shell" id="consoleBucketsShell">
+
+      <!-- Physical Dimensional Caliper Banner -->
+      <div class="caliper-banner" style="background: linear-gradient(90deg, #161b24 0%, #1b212c 50%, #161b24 100%); border: 1px solid #374152; border-radius: 6px; padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);">
+        <div style="display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 11px;">
+          <span style="background: #0f1217; color: var(--wbs-gold); border: 1px solid #4a3e1b; padding: 3px 8px; border-radius: 3px; font-weight: 700;">📐 WBS PHYSICAL SCALE SPEC</span>
+          <span style="color: var(--wbs-text-dim);">
+            Module Width: <strong style="color: #fff;">1.60" (40.64 mm)</strong> &nbsp;|&nbsp;
+            Console Side: <strong style="color: #fff;">0.25" (6.35 mm)</strong> &nbsp;|&nbsp;
+            Proportional Ratio: <strong style="color: var(--wbs-gold);">0.15625 (Exact 5 : 32)</strong>
+          </span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <select id="serverScaleSelect" class="params-search-input" style="width: 220px;" onchange="document.documentElement.style.setProperty('--mod-w', this.value + 'px');">
+            <option value="160" selected>Scale: 1.6" Mod = 160px | Side = 25px</option>
+            <option value="128">Scale: 1.6" Mod = 128px | Side = 20px</option>
+            <option value="192">Scale: 1.6" Mod = 192px | Side = 30px</option>
+            <option value="224">Scale: 1.6" Mod = 224px | Side = 35px</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div class="buckets-toolbar">
+        <div class="toolbar-left">
+          <button class="btn-tool" id="btnAddBucket">
+            <span>+</span> Add Bucket
+          </button>
+          <button class="btn-tool" id="btnAutoPatch">
+            <span>⚡</span> Auto-Normal Chain
+          </button>
+          <button class="btn-tool" id="btnClearPatches">
+            <span>✕</span> Clear Cables
+          </button>
+          <button class="btn-tool" id="btnToggleGenerators">
+            <span>📻</span> Test Tone (1 kHz)
+          </button>
+        </div>
+
+        <div class="toolbar-center">
+          <span class="toolbar-hint">
+            💡 <strong>Routing:</strong> Drag from any <strong>Sound Card Input (•)</strong> → to any <strong>Processor (•)</strong> → to <strong>Audio Output (•)</strong>. Drag processors from palette to populate buckets.
+          </span>
+        </div>
+
+        <div class="toolbar-right">
+          <select id="presetSelect" class="params-search-input" style="width: 190px;">
+            <option value="broadcast_master">Preset: Master Broadcast Desk</option>
+            <option value="tracking_channel">Preset: Tracking Channel Strip</option>
+            <option value="podcast_intercom">Preset: Podcast & Intercom Hub</option>
+            <option value="dry_passthrough">Preset: Dry Passthrough</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- PROCESSOR PALETTE DRAWER (Drag from here to populate buckets) -->
+      <div class="processor-palette-drawer">
+        <div class="palette-header">
+          <span class="palette-title">PROCESSOR MODULE PALETTE</span>
+          <span class="palette-sub">DRAG ANY VST / CLAP PROCESSOR CASSETTE TO POPULATE A CONSOLE BUCKET SLOT</span>
+        </div>
+        <div class="palette-cards-row" id="paletteCardsRow">
+          <!-- Injected via app.js: M404, M402, M462A, M462B, M522B, M406, M480, 4-141, POD22, STRIP, M7880 -->
+        </div>
+      </div>
+
+      <!-- CONSOLE DESK HOUSING: FLANKED BY AUTHENTIC 0.25" CONSOLE SIDE CHEEKS -->
+      <div class="console-desk-housing" id="consoleDeskHousing">
+
+        <!-- LEFT CONSOLE SIDE CHEEK (0.25" Thickness) -->
+        <aside class="console-side-cheek cheek-left" id="consoleSideCheekLeft" title="Console Side Cheek: 0.25&quot; Solid Extruded Aluminum / Armrest Profile">
+          <div class="cheek-cap top-beveled-cap"></div>
+          <div class="cheek-body">
+            <div class="cheek-bolt" title="Chassis Hex Bolt (3/8-16)"></div>
+            <div class="cheek-indicator-label">WBS 0.25" SIDE CHEEK</div>
+            <div class="cheek-bolt" title="Chassis Hex Bolt (3/8-16)"></div>
+            <div class="cheek-indicator-label">CHASSIS FRAME</div>
+            <div class="cheek-bolt" title="Chassis Hex Bolt (3/8-16)"></div>
+          </div>
+          <div class="cheek-cap btm-bolster-cap"></div>
+        </aside>
+
+        <!-- THREE-COLUMN CONSOLE SURFACE: INPUTS -> BUCKETS -> OUTPUTS -->
+        <div class="console-buckets-layout">
+
+          <!-- 1. SOUND CARD INPUTS DOCK -->
+          <div class="dock-column inputs-dock">
+            <div class="dock-header">
+              <div class="dock-title">
+                <span class="dock-icon">🎙️</span>
+                <h3>SOUND CARD INPUTS</h3>
+              </div>
+              <span class="dock-count" id="inputsCountBadge">5 Inputs</span>
+            </div>
+
+            <div class="dock-scroll-list" id="soundCardInputsList">
+              <!-- Injected via app.js -->
+            </div>
+          </div>
+
+          <!-- 2. CONSOLE BUCKETS MODULAR CHASSIS -->
+          <div class="dock-column buckets-main-bay">
+            <div class="dock-header">
+              <div class="dock-title">
+                <span class="dock-icon">🎛️</span>
+                <h3>CONSOLE BUCKETS</h3>
+              </div>
+              <span class="dock-badge" id="bucketCountBadge">4 Buckets Loaded</span>
+            </div>
+
+            <div class="buckets-grid-container" id="bucketsGridContainer">
+              <!-- Injected via app.js: Bucket Bays with Populated Processor Slots -->
+            </div>
+          </div>
+
+          <!-- 3. AUDIO OUTPUTS DOCK -->
+          <div class="dock-column outputs-dock">
+            <div class="dock-header">
+              <div class="dock-title">
+                <span class="dock-icon">🔊</span>
+                <h3>AUDIO OUTPUTS</h3>
+              </div>
+              <span class="dock-count" id="outputsCountBadge">4 Outputs</span>
+            </div>
+
+            <div class="dock-scroll-list" id="soundCardOutputsList">
+              <!-- Injected via app.js -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT CONSOLE SIDE CHEEK (0.25" Thickness) -->
+        <aside class="console-side-cheek cheek-right" id="consoleSideCheekRight" title="Console Side Cheek: 0.25&quot; Solid Extruded Aluminum / Armrest Profile">
+          <div class="cheek-cap top-beveled-cap"></div>
+          <div class="cheek-body">
+            <div class="cheek-bolt" title="Chassis Hex Bolt (3/8-16)"></div>
+            <div class="cheek-indicator-label">WBS 0.25" SIDE CHEEK</div>
+            <div class="cheek-bolt" title="Chassis Hex Bolt (3/8-16)"></div>
+            <div class="cheek-indicator-label">CHASSIS FRAME</div>
+            <div class="cheek-bolt" title="Chassis Hex Bolt (3/8-16)"></div>
+          </div>
+          <div class="cheek-cap btm-bolster-cap"></div>
+        </aside>
+
+      </div>
+
+      <!-- SVG OVERLAY FOR DYNAMIC INTERACTIVE PATCH CABLES -->
+      <svg class="patch-cables-svg-overlay" id="patchCablesSvg"></svg>
+
+    </section>
+
+    <!-- =====================================================================
+         0. DEDICATED SINGLE CHANNEL STRIP REMOTE (JUST THIS FADER & CHANNEL)
+         ===================================================================== -->
+    <section class="single-channel-focus-container" id="singleChannelFocus" style="display: none;">
+      <div class="channel-focus-header">
+        <div class="channel-focus-info">
+          <span class="host-badge" id="focusChBadge">CH 1</span>
+          <h2 id="focusChTitle">Master Console Channel Strip</h2>
+          <span class="meta-badge" id="focusChModel">STRIP</span>
+          <span style="font-size: 11px; font-family: var(--font-mono); color: var(--wbs-text-dim);" id="focusChHost">REAPER</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-header-action" id="btnFocusPrevCh" title="Previous channel">◀ PREV</button>
+          <button class="btn-header-action" id="btnFocusNextCh" title="Next channel">NEXT ▶</button>
+          <button class="btn-header-action" id="btnFocusShowAll" title="Switch to Full Desk view">⊞ VIEW ALL CHANNELS</button>
+        </div>
+      </div>
+
+      <div class="channel-focus-body">
+        <div class="channel-focus-strip" id="channelFocusStrip">
+          <!-- Populated for JUST this fader and channel -->
+        </div>
+      </div>
+    </section>
+
+    
+
+    <!-- =====================================================================
+         1. FULL AGGREGATED BROADCAST CONSOLE VIEW (EACH FADER, EQ, FILTER, COMP)
+         ===================================================================== -->
+    <section class="console-desk-container" id="fullConsoleDesk" style="display: none;">
+      <div class="console-desk-header">
+        <div class="console-desk-title">
+          <h2>WARD-BECK CONSOLE DESK — FULL SESSION AGGREGATION</h2>
+          <span class="meta-badge" id="deskStatsBadge">0 Channels Online</span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <span style="font-size: 11px; font-family: var(--font-mono); color: var(--wbs-text-dim);">Bus 4-141 Summing:</span>
+          <span class="status-indicator-dot online"></span>
+          <span style="font-size: 11px; font-family: var(--font-mono); color: var(--wbs-gold);">ARMED (Active)</span>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Channel Strips + Master Section -->
+      <div class="console-channels-scroll-wrap" id="consoleChannelsWrap">
+        <!-- Injected via app.js: Each Filter, EQ, Comp, Fader strip -->
+      </div>
+    </section>
+
+    
+
+    <!-- =====================================================================
+         2. SINGLE MODULE ZOOM VIEW (CHASSIS RACK WITH FLUTED KNOBS & SCHEMATIC)
+         ===================================================================== -->
+    <section class="chassis-rack-unit" id="chassisRack" style="display: none;">
+      <div class="chassis-header">
+        <div class="chassis-title-wrap">
+          <h2 id="moduleTitle">Ward-Beck Plugin</h2>
+          <p id="moduleSubtitle">Analog Console Model</p>
+        </div>
+
+        <div class="chassis-meta-stats">
+          <div class="meta-badge">Host: <strong id="metaHost">Console Core</strong></div>
+          <div class="meta-badge">Rate: <strong id="metaRate">48 kHz</strong></div>
+          <div class="meta-badge">Latency: <strong id="metaLatency">0 smp</strong></div>
+        </div>
+      </div>
+
+      <div class="chassis-body">
+        <!-- Left: Interactive Console Knobs & Illuminated Buttons -->
+        <div class="controls-panel">
+          <div>
+            <div class="control-group-title">Console Rotary Parameters (Daven Collet Knobs)</div>
+            <div class="knobs-grid" id="knobsGrid">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <div>
+            <div class="control-group-title">Hardware Mode & Function Switches</div>
+            <div class="switches-grid" id="switchesGrid">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Precision Meter Bridge & Circuit Diagram -->
+        <div class="side-monitor-panel">
+          <!-- Dual LED Bargraph VU/PPM Meters -->
+          <div class="meter-bridge-card">
+            <div class="control-group-title" style="margin-bottom: 0;">57-Segment VU / PPM Meters</div>
+            <div class="meters-dual-column">
+              <div class="single-meter-col">
+                <span class="meter-col-label">LEFT</span>
+                <div class="meter-bar-track" id="meterL"></div>
+                <span class="meter-numeric-readout" id="vuReadoutL">-inf dB</span>
+              </div>
+              <div class="single-meter-col">
+                <span class="meter-col-label">RIGHT</span>
+                <div class="meter-bar-track" id="meterR"></div>
+                <span class="meter-numeric-readout" id="vuReadoutR">-inf dB</span>
+              </div>
+            </div>
+
+            <!-- Phase Correlation -->
+            <div class="correlation-strip">
+              <div class="correlation-labels">
+                <span>-1 (REV)</span>
+                <span>0</span>
+                <span>+1 (MONO)</span>
+              </div>
+              <div class="correlation-track">
+                <div class="correlation-center-mark"></div>
+                <div class="correlation-indicator-needle" id="corrNeedle" style="left: 100%;"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 10px; font-family: var(--font-mono); color: var(--wbs-text-dim);">
+                <span>Phase Corr:</span>
+                <strong id="corrValue" style="color: var(--wbs-gold);">+1.00</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Functional Circuit Schematic -->
+          <div class="schematic-box">
+            <div class="schematic-header">
+              <span class="schematic-title">CIRCUIT SCHEMATIC & SIGNAL FLOW</span>
+              <span style="font-size: 10px; font-family: var(--font-mono); color: var(--wbs-copper);">ACTIVE</span>
+            </div>
+            <svg class="schematic-svg-canvas" id="schematicSvg"></svg>
+            <p class="schematic-caption" id="schematicCaption">
+              Hardware circuit behavior and signal path.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+
+    <!-- =====================================================================
+         3. RAW PARAMETERS MATRIX & INSPECTOR TABLE
+         ===================================================================== -->
+    <section class="raw-parameters-card" id="rawParamsCard" style="display: none;">
+      <div class="params-header-row">
+        <div>
+          <h3>All Session Parameters Matrix</h3>
+          <p style="font-size: 12px; color: var(--wbs-text-dim);">Complete parameter state across all running plugins in REAPER and Standalone.</p>
+        </div>
+        <input type="text" class="params-search-input" id="paramSearchInput" placeholder="Filter parameters by name/module...">
+      </div>
+
+      <div class="params-table-wrap">
+        <table class="params-table">
+          <thead>
+            <tr>
+              <th style="width: 70px;">ID</th>
+              <th>Channel / Plugin</th>
+              <th>Parameter Name</th>
+              <th>Category</th>
+              <th>Live Value</th>
+              <th style="width: 150px;">Remote Slider</th>
+              <th>Limits & Units</th>
+            </tr>
+          </thead>
+          <tbody id="paramsTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. WARD-BECK R6400 BROADCAST CROSSPOINT MATRIX & FIELD PANELS AGGREGATOR
+         ===================================================================== -->
+    <section class="matrix-router-shell" id="matrixRouterShell" style="display: none; flex-direction: column; gap: 20px; width: 100%; max-width: 1600px; margin: 0 auto;">
+
+      <!-- Router Top Hardware Banner -->
+      <div class="router-hardware-banner" style="background: linear-gradient(180deg, #1b2029 0%, #12161f 100%); border: 2px solid #3d4758; border-radius: 8px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 24px rgba(0,0,0,0.6);">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <div style="width: 14px; height: 14px; border-radius: 50%; background: #00ff73; box-shadow: 0 0 10px #00ff73;"></div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <h2 style="font-family: var(--font-header); font-size: 16px; color: #fff; letter-spacing: 1px; margin: 0;">WARD-BECK R6400 CROSSPOINT MATRIX</h2>
+              <span style="background: #252e3d; border: 1px solid var(--wbs-gold); color: var(--wbs-gold); font-family: var(--font-mono); font-size: 11px; padding: 2px 6px; border-radius: 3px; font-weight: 700;">R6400 ROUTER</span>
+            </div>
+            <p style="font-size: 11px; color: var(--wbs-text-dim); margin-top: 4px; font-family: var(--font-mono);">Equal-Power Raised-Cosine S-Curve Crossfading (5ms) | Central Host Pub-Sub Aggregator</p>
+          </div>
+        </div>
+
+        <!-- Density Selection Switcher -->
+        <div style="display: flex; align-items: center; gap: 8px; background: #0b0e14; border: 1px solid #2d3748; padding: 6px 12px; border-radius: 6px;">
+          <span style="font-family: var(--font-mono); font-size: 11px; color: var(--wbs-text-dim);">DENSITY:</span>
+          <button class="density-btn" id="btnDensity8" data-density="8x8" style="background: #1a202c; border: 1px solid #4a5568; color: #fff; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 4px; cursor: pointer;">8x8</button>
+          <button class="density-btn active" id="btnDensity16" data-density="16x16" style="background: #00ff73; border: 1px solid #00ff73; color: #000; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 4px; cursor: pointer;">16x16</button>
+          <button class="density-btn" id="btnDensity32" data-density="32x32" style="background: #1a202c; border: 1px solid #4a5568; color: #fff; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 4px; cursor: pointer;">32x32</button>
+          <button class="density-btn" id="btnDensity64" data-density="64x64" style="background: #1a202c; border: 1px solid #4a5568; color: #fff; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 4px; cursor: pointer;">64x64</button>
+        </div>
+
+        <!-- 8 Salvo Presets -->
+        <div style="display: flex; align-items: center; gap: 6px; background: #0b0e14; border: 1px solid #2d3748; padding: 6px 12px; border-radius: 6px;">
+          <span style="font-family: var(--font-mono); font-size: 11px; color: var(--wbs-text-dim);">SALVOS:</span>
+          <div id="salvoButtonsContainer" style="display: flex; gap: 4px;">
+            <!-- Generated via JS S1..S8 -->
+          </div>
+          <button id="btnSalvoStoreMode" title="Toggle between Recall and Store mode" style="background: #2d3748; border: 1px solid #4a5568; color: #e2e8f0; font-family: var(--font-mono); font-size: 10px; padding: 4px 8px; border-radius: 4px; cursor: pointer;">MODE: RECALL</button>
+        </div>
+      </div>
+
+      <!-- X-Y Master Routing Control Panel & VFD Readouts -->
+      <div class="router-xy-panel" style="background: #151922; border: 1px solid #2e3848; border-radius: 8px; padding: 16px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
+        
+        <!-- Destination VFD Bay -->
+        <div style="background: #0d1017; border: 1px solid #242c3d; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--wbs-gold); font-weight: 700;">DESTINATION BUS (OUTPUT)</span>
+            <span id="routerDestLockedBadge" style="font-family: var(--font-mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: #261f0d; color: #ffb700; border: 1px solid #4d3800;">UNLOCKED</span>
+          </div>
+          <div style="background: #05080c; border: 2px inset #1b212f; border-radius: 4px; padding: 10px 14px; display: flex; align-items: baseline; justify-content: space-between;">
+            <span id="routerDestIndexDisplay" style="font-family: var(--font-mono); font-size: 20px; color: #00ffc4; text-shadow: 0 0 10px rgba(0,255,196,0.5); font-weight: 700;">DST 01</span>
+            <span id="routerDestLabelDisplay" style="font-family: var(--font-mono); font-size: 22px; color: #00ff73; text-shadow: 0 0 12px rgba(0,255,115,0.6); font-weight: 800; letter-spacing: 2px;">TX PGM 1</span>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 4px;">
+            <button id="btnDestPrev" style="flex: 1; background: #1f2735; border: 1px solid #3b475c; color: #fff; font-family: var(--font-mono); padding: 8px; border-radius: 4px; cursor: pointer; font-weight: 700;">◀ PREV DST</button>
+            <button id="btnDestNext" style="flex: 1; background: #1f2735; border: 1px solid #3b475c; color: #fff; font-family: var(--font-mono); padding: 8px; border-radius: 4px; cursor: pointer; font-weight: 700;">NEXT DST ▶</button>
+          </div>
+        </div>
+
+        <!-- Source VFD Bay -->
+        <div style="background: #0d1017; border: 1px solid #242c3d; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--wbs-gold); font-weight: 700;">SOURCE BUS (INPUT)</span>
+            <span id="routerTakeModeBadge" style="font-family: var(--font-mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: #13241b; color: #00ff73; border: 1px solid #004d20;">ARMED TAKE</span>
+          </div>
+          <div style="background: #05080c; border: 2px inset #1b212f; border-radius: 4px; padding: 10px 14px; display: flex; align-items: baseline; justify-content: space-between;">
+            <span id="routerSrcIndexDisplay" style="font-family: var(--font-mono); font-size: 20px; color: #ffb700; text-shadow: 0 0 10px rgba(255,183,0,0.5); font-weight: 700;">SRC 01</span>
+            <span id="routerSrcLabelDisplay" style="font-family: var(--font-mono); font-size: 22px; color: #ffea79; text-shadow: 0 0 12px rgba(255,234,121,0.6); font-weight: 800; letter-spacing: 2px;">MIC 1   </span>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 4px;">
+            <button id="btnSrcPrev" style="flex: 1; background: #1f2735; border: 1px solid #3b475c; color: #fff; font-family: var(--font-mono); padding: 8px; border-radius: 4px; cursor: pointer; font-weight: 700;">◀ PREV SRC</button>
+            <button id="btnSrcNext" style="flex: 1; background: #1f2735; border: 1px solid #3b475c; color: #fff; font-family: var(--font-mono); padding: 8px; border-radius: 4px; cursor: pointer; font-weight: 700;">NEXT SRC ▶</button>
+          </div>
+        </div>
+
+        <!-- Master Switch & Take Action Bay -->
+        <div style="background: #0d1017; border: 1px solid #242c3d; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+          <div style="display: flex; gap: 10px;">
+            <button id="btnRouterTake" style="flex: 2; height: 50px; background: linear-gradient(180deg, #e53e3e 0%, #9b2c2c 100%); border: 2px solid #fc8181; color: #fff; font-family: var(--font-header); font-size: 16px; font-weight: 800; letter-spacing: 2px; border-radius: 6px; cursor: pointer; box-shadow: 0 4px 14px rgba(229,62,62,0.4);">
+              TAKE
+            </button>
+            <button id="btnRouterLock" style="flex: 1; height: 50px; background: #2d3748; border: 2px solid #4a5568; color: #e2e8f0; font-family: var(--font-mono); font-size: 12px; font-weight: 700; border-radius: 6px; cursor: pointer;">
+              🔒 LOCK
+            </button>
+            <button id="btnRouterDisconnect" style="flex: 1; height: 50px; background: #1a202c; border: 2px solid #2d3748; color: #a0aec0; font-family: var(--font-mono); font-size: 11px; font-weight: 700; border-radius: 6px; cursor: pointer;">
+              CLEAR
+            </button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 11px; color: var(--wbs-text-dim);">
+            <span>Crossfade: <strong style="color: #fff;">5.0 ms S-Curve</strong></span>
+            <span>Trim: <strong style="color: #fff;">0.0 dB</strong></span>
+            <span>Arming: <strong id="lblArmState" style="color: #ffb700;">Ready</strong></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Live Interactive Crosspoint Matrix Grid -->
+      <div style="background: #11141c; border: 1px solid #293242; border-radius: 8px; padding: 16px; overflow-x: auto; box-shadow: 0 6px 18px rgba(0,0,0,0.5);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="font-family: var(--font-header); font-size: 13px; color: #fff; margin: 0; letter-spacing: 1px;">
+            🔀 ACTIVE CROSSPOINT MATRIX GRID
+          </h3>
+          <div style="display: flex; gap: 14px; font-family: var(--font-mono); font-size: 11px;">
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #00ff73; box-shadow: 0 0 6px #00ff73;"></span> Active Route</span>
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #ffb700; box-shadow: 0 0 6px #ffb700;"></span> Armed (Pending TAKE)</span>
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #262f3f;"></span> Unrouted</span>
+            <span style="display: flex; align-items: center; gap: 6px;">🔒 Locked Destination</span>
+          </div>
+        </div>
+
+        <div id="crosspointGridWrap" style="overflow-x: auto; max-height: 520px; border: 1px solid #222b3a; border-radius: 6px; background: #090c12;">
+          <!-- Dynamically generated 2D Crossbar table -->
+        </div>
+      </div>
+
+      <!-- Virtual Field Panels Host Pub-Sub Aggregator -->
+      <div style="background: #151922; border: 1px solid #2e3848; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h3 style="font-family: var(--font-header); font-size: 13px; color: #fff; margin: 0; letter-spacing: 1px;">
+              📡 VIRTUAL FIELD PANELS AGGREGATOR & PUB-SUB BROKER
+            </h3>
+            <p style="font-size: 11px; color: var(--wbs-text-dim); margin-top: 4px; font-family: var(--font-mono);">
+              Aggregating remote virtual panels out in the field via Host Publish-Subscribe (<span style="color: var(--wbs-gold);">ws://127.0.0.1:8030/ws</span> and TCP :8032)
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button id="btnSimulateFieldPanel" style="background: #252e3d; border: 1px solid #3d4a60; color: #e2e8f0; font-family: var(--font-mono); font-size: 11px; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600;">
+              + Register Field Panel (OB Truck)
+            </button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+          <!-- Field Panels Table -->
+          <div style="background: #0c0f16; border: 1px solid #202736; border-radius: 6px; padding: 12px; overflow-x: auto;">
+            <div style="font-family: var(--font-mono); font-size: 11px; color: var(--wbs-gold); font-weight: 700; margin-bottom: 8px;">
+              CONNECTED FIELD PANELS REGISTRY
+            </div>
+            <table style="width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11px;">
+              <thead>
+                <tr style="border-bottom: 1px solid #263042; color: #718096; text-align: left;">
+                  <th style="padding: 6px;">PANEL ID</th>
+                  <th style="padding: 6px;">IP / LOCATION</th>
+                  <th style="padding: 6px;">LAST PING</th>
+                  <th style="padding: 6px;">STATUS</th>
+                </tr>
+              </thead>
+              <tbody id="fieldPanelsTableBody">
+                <!-- Dynamically generated rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Virtual Field Handset Simulator -->
+          <div style="background: #0c0f16; border: 1px solid #202736; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--wbs-gold); font-weight: 700;">FIELD OPERATOR HANDSET SIMULATOR</span>
+              <span style="font-family: var(--font-mono); font-size: 10px; color: #00ff73; background: #002b11; border: 1px solid #00ff73; padding: 1px 6px; border-radius: 3px;">PUB/SUB ONLINE</span>
+            </div>
+            <p style="font-size: 11px; color: #a0aec0; margin: 0;">Simulates a remote XY push-button panel publishing TAKE commands to the host.</p>
+            <div style="display: flex; gap: 8px; margin-top: 6px;">
+              <select id="fieldSimDestSelect" style="flex: 1; background: #1a202c; border: 1px solid #3b475c; color: #fff; font-family: var(--font-mono); font-size: 11px; padding: 6px; border-radius: 4px;">
+                <!-- Populated via JS -->
+              </select>
+              <select id="fieldSimSrcSelect" style="flex: 1; background: #1a202c; border: 1px solid #3b475c; color: #fff; font-family: var(--font-mono); font-size: 11px; padding: 6px; border-radius: 4px;">
+                <!-- Populated via JS -->
+              </select>
+              <button id="btnFieldSimTake" style="background: #e53e3e; border: 1px solid #fc8181; color: #fff; font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 6px 14px; border-radius: 4px; cursor: pointer;">
+                PUB TAKE
+              </button>
+            </div>
+            <div id="fieldSimStatusLog" style="font-family: var(--font-mono); font-size: 10px; color: #718096; background: #06080c; border: 1px solid #161c28; border-radius: 4px; padding: 6px 8px; height: 38px; overflow-y: auto;">
+              [SYSTEM] Field virtual panel simulator ready. Awaiting operator input...
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Ward-Beck Systems (WBSps.ca) &copy; 2030 Virtual Console Shell — Console Buckets Audio Core | Preserving classic Canadian broadcast engineering heritage.</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

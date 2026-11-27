@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ward-Beck Systems 2030: Presentation Slide Decks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+  :root {
+    --bg-dark: #141517;
+    --slide-bg: #1a1a1c;
+    --card-bg: #25272a;
+    --border-color: #3d4148;
+    --text-cream: #ece6d2;
+    --text-white: #ffffff;
+    --text-muted: #9aa0a6;
+    --accent-blue: #2a75d3;
+    --accent-red: #d9383a;
+    --accent-yellow: #f5a623;
+    --accent-green: #2ecc71;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-dark);
+    color: var(--text-cream);
+    font-family: 'Inter', -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 16px 60px;
+    min-height: 100vh;
+  }
+  .container {
+    width: 100%;
+    max-width: 1280px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  header.masthead {
+    background: #1e2023;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .title-area h1 {
+    font-family: 'Courier Prime', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: var(--text-cream);
+    text-transform: uppercase;
+  }
+  .title-area p {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .deck-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tab-btn {
+    background: #2b2d32;
+    border: 1px solid var(--border-color);
+    color: var(--text-cream);
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { background: #383b42; }
+  .tab-btn.active {
+    background: var(--accent-blue);
+    border-color: #438bf0;
+    color: #fff;
+  }
+
+  /* Presentation Stage */
+  .stage-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--slide-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide-content {
+    flex: 1;
+    padding: 3.5vw 4.5vw;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  /* Slide Typography & Layouts */
+  .slide-header {
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+  }
+  .slide-tag {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-yellow);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .slide-title {
+    font-size: clamp(20px, 2.4vw, 32px);
+    font-weight: 700;
+    color: var(--text-cream);
+    margin-top: 4px;
+  }
+  .slide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    flex: 1;
+  }
+  .slide-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-stripe {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-cream);
+  }
+  .card-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .card-bullets li::before {
+    content: "• ";
+    color: var(--accent-yellow);
+    font-weight: bold;
+  }
+
+  /* Title Slide Styling */
+  .title-slide-container {
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .title-slide-tag {
+    font-family: 'Courier Prime', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-yellow);
+    letter-spacing: 2px;
+  }
+  .title-slide-heading {
+    font-size: clamp(28px, 3.8vw, 46px);
+    font-weight: 800;
+    color: var(--text-cream);
+    line-height: 1.15;
+  }
+  .title-slide-sub {
+    font-size: clamp(15px, 1.6vw, 22px);
+    color: #cbd5e1;
+  }
+  .title-slide-highlights {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  /* Presentation Controls Bar */
+  .controls-bar {
+    background: #18191c;
+    border-top: 1px solid var(--border-color);
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .nav-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-ctrl {
+    background: #2f3136;
+    border: 1px solid var(--border-color);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn-ctrl:hover { background: #40444b; }
+  .btn-download {
+    background: var(--accent-green);
+    border: none;
+    color: #121315;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 12px;
+    transition: filter 0.15s ease;
+  }
+  .btn-download:hover { filter: brightness(1.15); }
+  .slide-counter {
+    font-family: 'Courier Prime', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Masthead with Deck Tabs -->
+  <header class="masthead">
+    <div class="title-area">
+      <h1>Ward-Beck 2030 Presentations</h1>
+      <p>Interactive Slide Decks &amp; PowerPoint Downloads for each Track</p>
+    </div>
+    <div class="deck-tabs">
+      <button class="tab-btn active" data-deck="track1">Track 1: VST Plugins</button>
+      <button class="tab-btn" data-deck="track2">Track 2: Web Apps</button>
+      <button class="tab-btn" data-deck="track3">Track 3: Cloud MicroCOM</button>
+      <button class="tab-btn" data-deck="master">Master Roadmap</button>
+    </div>
+  </header>
+
+  <!-- Presentation Stage -->
+  <main class="stage-wrapper" id="stageWrapper">
+    <div class="slide-content" id="slideStage">
+      <!-- Injected by JavaScript -->
+    </div>
+
+    <!-- Navigation / Control Bar -->
+    <div class="controls-bar">
+      <div class="nav-group">
+        <button class="btn-ctrl" id="prevBtn">◀ Previous (Left)</button>
+        <button class="btn-ctrl" id="nextBtn">Next (Right) ▶</button>
+        <span class="slide-counter" id="slideCounter">Slide 1 of 6</span>
+      </div>
+      <div class="nav-group">
+        <button class="btn-ctrl" id="fullscreenBtn">⛶ Fullscreen</button>
+        <a class="btn-download" id="downloadPptxBtn" href="track1_vst_plugins_dsp.pptx" download>
+          ⬇ Download .PPTX
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Quick Footnote Navigation -->
+  <footer style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); padding:4px 6px;">
+    <span>Use <b>Left / Right arrow keys</b> or <b>Spacebar</b> to navigate slides.</span>
+    <div style="display:flex; gap:16px;">
+      <a href="../index.html" style="color:var(--accent-blue); text-decoration:none;">Interactive Prototype</a>
+      <a href="../gantt/README.md" style="color:var(--accent-blue); text-decoration:none;">Gantt Schedules</a>
+      <a href="../eq_compressor_limiter_audit.md" style="color:var(--accent-blue); text-decoration:none;">DSP Audit</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Slide Data for all 4 decks
+  const decks = {
+    track1: {
+      file: "track1_vst_plugins_dsp.pptx",
+      name: "Track 1: VST/AU/AAX Plugins",
+      slides: [
+        {
+          type: "title",
+          tag: "TRACK 1 TECHNICAL PROPOSAL",
+          title: "Ward-Beck Systems: VST/AU/AAX Audio Plugins",
+          subtitle: "Digital Modeling of Vintage Broadcast EQ, PWM Dynamics & Channel Strips",
+          highlights: [
+            "Targeting the distinctive 'Canadian Broadcast Sound' developed from 1968 onward",
+            "M404 Filter, M462 4-Band State Variable EQ, M406 PWM Compressor, M480 Peak Limiter",
+            "Dual-engine architecture: Eco VCA Mode & 8x-Oversampled PWM Chopper Emulation",
+            "Cross-platform delivery via C++20 / JUCE for modern digital audio workstations"
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 1: MARKET ANALYSIS",
+          title: "The Heritage & Untapped Market Opportunity",
+          cards: [
+            {
+              title: "1. The Vintage Landscape",
+              color: "var(--accent-blue)",
+              bullets: [
+                "Market saturated with Neve, API, SSL, and Helios channel strips.",
+                "Ward-Beck Systems (WBS) remains completely unrepresented in major DAWs.",
+                "Cult reputation among analog aficionados, broadcast engineers, and historians.",
+                "Pioneering discrete transistor circuits and custom iron transformers."
+              ]
+            },
+            {
+              title: "2. The Sonic Pedigree",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Installed across CBC, BBC, Pathé-Humphries, and premier broadcast facilities.",
+                "Famous for ultra-clean transient punch, musical inductor/state-variable filters.",
+                "Enormous dynamic headroom (+24 dBu standard broadcast line level).",
+                "Non-linear transformer drive that thickens audio without brittle distortion."
+              ]
+            },
+            {
+              title: "3. Commercial Viability",
+              color: "var(--accent-green)",
+              bullets: [
+                "Broad appeal across rock, hip-hop, voiceover, and broadcast post-production.",
+                "Direct integration with WBSps.ca preservation mission and archive.",
+                "Packaging strategy: Unified Master Strip + 3 Standalone Modular Plugins.",
+                "Zero barrier to entry with web-based interactive trials."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 1: CIRCUIT AUDIT",
+          title: "Target Hardware Modules for Digital Emulation",
+          cards: [
+            {
+              title: "M404 Active Hi-Lo Filter (1968)",
+              color: "var(--accent-blue)",
+              bullets: [
+                "18 dB/octave (3-pole) active filter with unity-gain flat bypass.",
+                "Cascaded passive RC + dual-FET high-impedance isolation amplifier with feedback.",
+                "Switched precision metal-film resistors maintaining absolute stereo phase coherence."
+              ]
+            },
+            {
+              title: "M462 4-Band State-Variable EQ (1974)",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Dual-integrator state-variable active filter core (KHN topology).",
+                "Continuous frequency sweeps (20 Hz - 20 kHz), variable Q (0.5 to 3.0), ±15 dB boost/cut.",
+                "Switchable shelf/bell on low and high frequency bands."
+              ]
+            },
+            {
+              title: "M406 PWM Chopper Compressor (1968)",
+              color: "var(--accent-red)",
+              bullets: [
+                "Rodger Beck's discrete pulse-width modulation design with linear ramp comparator.",
+                "Ultra-linear low-ratio compression (2:1 and 3:1) without diode-bridge or FET distortion.",
+                "Variable duty-cycle switching gate (3% to 97%) providing 30 dB of linear compression."
+              ]
+            },
+            {
+              title: "M480 / M605 Broadcast Peak Limiter",
+              color: "var(--accent-green)",
+              bullets: [
+                "Absolute transmitter protection with sub-50 microsecond attack time.",
+                "Dual time-constant automatic program-dependent release: prevents vocal pumping.",
+                "Brickwall ceiling with soft-knee transition and discrete output transformer drive."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 1: EQUALIZER EVOLUTION",
+          title: "The Filter Lineage: M402 -> M462A/B -> M522 Series",
+          cards: [
+            {
+              title: "M402 Series (1968)",
+              color: "var(--accent-blue)",
+              bullets: [
+                "Stepped 'Effects Equalizer': Precision rotary switches with fixed click detents.",
+                "5 presence points: 0.7, 1.0, 1.5, 3.0, 5.0 kHz with boost/cut.",
+                "High/Low shelving steps + 60 Hz hum notch filter.",
+                "Transient-free cue punch-in switch.",
+                "Paired with M404 18 dB/oct filter for telephone bandpass cues."
+              ]
+            },
+            {
+              title: "M462A (1974 - 3-Band)",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "The Broadcast Channel Workhorse: Built on 4-126 state-variable board.",
+                "HF: 1.6 kHz to 25 kHz continuous sweep shelf.",
+                "MF: 400 Hz to 6.4 kHz continuous sweep with variable Q.",
+                "LF: 25 Hz to 400 Hz continuous sweep shelf.",
+                "Designed for rapid console tracking with musical precision."
+              ]
+            },
+            {
+              title: "M462B (1974 - 4-Band)",
+              color: "var(--accent-green)",
+              bullets: [
+                "The Flagship Comprehensive Parametric: 4 fully overlapping bands (100 Hz to 12.8 kHz mids).",
+                "Continuous sweep Frequency, variable Q (0.5 to 3.0), and ±15 dB Boost/Cut on all 4 bands.",
+                "Pushbutton Peaking (Bell) vs. Shelving on Low & High.",
+                "Unsurpassed flexibility exceeding most graphic EQs."
+              ]
+            },
+            {
+              title: "M522 / M522B (1984 - ST Series)",
+              color: "var(--accent-red)",
+              bullets: [
+                "ST Stereo Television Consoles: Built for ST2442 & ST3642 desks with +/-25V rails (+28 dBu headroom).",
+                "M522: 3-band with switched High/Low Q mid.",
+                "M522B: 4-band with dual mids, each with independent High/Low Q switches.",
+                "Precision stereo-ganged tracking."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 1: DSP ENGINEERING",
+          title: "Deep-Dive: Rodger Beck's PWM Chopper Compressor",
+          cards: [
+            {
+              title: "The Problem in 1968",
+              color: "var(--accent-red)",
+              bullets: [
+                "Early FETs and diode bridges suffered severe non-linearities at low ratios (2:1, 3:1).",
+                "Opto attenuators (LDRs) were too sluggish for broadcast transients.",
+                "Vari-mu tubes required frequent calibration and drifted with temperature.",
+                "Broadcasters required transparent compression on live voice and film dialogue."
+              ]
+            },
+            {
+              title: "The PWM Chopper Solution",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "High-frequency linear ramp voltage compared with smoothed audio DC control voltage.",
+                "Produces a variable duty cycle pulse from 3% to 97%.",
+                "Electronic switch shunts the audio signal to ground during each pulse.",
+                "Attenuates signal in exact proportion to the pulse duty cycle.",
+                "Active low-pass filter strips out switching pulses, leaving pristine audio."
+              ]
+            },
+            {
+              title: "Digital Modeling Approach",
+              color: "var(--accent-green)",
+              bullets: [
+                "Run in an 8x-oversampled processing space (384 kHz).",
+                "Model the high-speed differential comparator and linear ramp generator.",
+                "Recreate the active multi-pole Bessel reconstruction filter.",
+                "Captures authentic transient bite, micro-sidebands, and musical punch."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 1: ANALOG NON-LINEARITIES",
+          title: "Distortion & 4-141 Power Summing Sounds",
+          cards: [
+            {
+              title: "Transformer Iron & Discrete Saturation",
+              color: "var(--accent-blue)",
+              bullets: [
+                "Jensen & Ward-Beck 80-series custom transformers with magnetic hysteresis.",
+                "Frequency-dependent non-linear saturation generating rich 3rd harmonics in bass.",
+                "Discrete 2N3904 / 2N3906 Class-AB transistor buffers generating musical 2nd harmonics.",
+                "Dynamic input drive control allowing everything from +24 dBu clean to driven color."
+              ]
+            },
+            {
+              title: "WBS 4-141 Virtual-Earth Summing",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Based on Ward-Beck schematic B 4-141-02-001 (Summing Amplifier, Nov 1974).",
+                "Current summation into inverting virtual-earth junction using LM201 & discrete buffers.",
+                "Gentle high-frequency compression and soft-knee rounding under heavy bus load.",
+                "Selectable console frame size: 8, 16, 24, or 32 channels with impedance scaling."
+              ]
+            },
+            {
+              title: "Power Rail Sag & Bus Crosstalk ('Glue')",
+              color: "var(--accent-green)",
+              bullets: [
+                "Power Rail Sag: Multitrack transient peaks pull down central ±15V / ±22V supply rails.",
+                "Produces organic dynamic glue and inter-channel transient bonding.",
+                "Motherboard Crosstalk: Capacitive / inductive bus coupling deepens stereo width.",
+                "Transforms sterile digital DAW summation into an authentic analog console experience."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 1: SOFTWARE ARCHITECTURE",
+          title: "Dual DSP Engines & Packaging Strategy",
+          cards: [
+            {
+              title: "Dual DSP Engine Modes",
+              color: "var(--accent-blue)",
+              bullets: [
+                "Mode A: Eco / Pristine Broadcast Mode",
+                "  • Solves the continuous mathematical VCA transfer function.",
+                "  • Zero latency, minimum CPU overhead (~0.2% per core).",
+                "  • Perfect for 64+ channel session tracking and live broadcast.",
+                "Mode B: Authentic Hardware PWM Mode",
+                "  • 8x polyphase oversampling (384 kHz) with SIMD acceleration.",
+                "  • Discrete chopper switching, transformer core hysteresis, and op-amp drive.",
+                "  • Perfect for mastering, mix bus, and premium vocal stems."
+              ]
+            },
+            {
+              title: "Packaging Matrix ('All of the Above')",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "1. WBS Master Channel Strip:",
+                "  • Unified vintage broadcast console faceplate.",
+                "  • M404 Filter -> M462 EQ -> M406 Comp -> M480 Limiter -> Iron Saturation.",
+                "  • Flexible routing: Pre/Post EQ compressor switch, sidechain filter.",
+                "2. Standalone Modular Plugins:",
+                "  • WBS M462 4-Band Parametric EQ.",
+                "  • WBS M406 PWM Chopper Compressor.",
+                "  • WBS M480 Broadcast Peak Limiter.",
+                "  • Allows mixing and matching across DAW tracks."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 1: EXECUTION PLAN",
+          title: "Track 1 Milestone Roadmap & Release Gates",
+          cards: [
+            {
+              title: "Phase 1: Schematics",
+              color: "var(--accent-blue)",
+              bullets: [
+                "Nov 15 - Dec 15, 2026",
+                "Collate complete schematics from WBS archive.",
+                "LTspice circuit simulation of M404, M462, and M406.",
+                "Extract transfer functions and component tolerances."
+              ]
+            },
+            {
+              title: "Phase 2: DSP Core",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Dec 15 - Feb 01, 2027",
+                "Implement ZDF State Variable Filters in C++20.",
+                "Implement Eco VCA & 8x PWM Chopper engines.",
+                "Develop transformer hysteresis saturation curves."
+              ]
+            },
+            {
+              title: "Phase 3: GUI & Wrap",
+              color: "var(--accent-red)",
+              bullets: [
+                "Feb 01 - Mar 15, 2027",
+                "Render vintage brushed aluminum vector UI.",
+                "JUCE 7/8 plugin wrapper for VST3, AU, AAX, CLAP.",
+                "Build state management, undo/redo, preset banks."
+              ]
+            },
+            {
+              title: "Phase 4: Release",
+              color: "var(--accent-green)",
+              bullets: [
+                "Mar 15 - Apr 30, 2027",
+                "DAW QA in Pro Tools, Logic, Reaper, Ableton.",
+                "pluginval strictness level 10 validation.",
+                "v1.0 Commercial & Preservation Society Launch."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    track2: {
+      file: "track2_web_audio_applications.pptx",
+      name: "Track 2: Online Web Apps",
+      slides: [
+        {
+          type: "title",
+          tag: "TRACK 2 TECHNICAL PROPOSAL",
+          title: "Online Possibilities for Web Audio Applications",
+          subtitle: "Zero-Install Interactive Console Sandboxes, Wasm DSP & Archival Tools",
+          highlights: [
+            "Bringing the Ward-Beck Systems archive to life directly in standard web browsers",
+            "Leveraging Web Audio API, AudioWorklet, WebAssembly (Wasm), and WebGL",
+            "Interactive modular console rack, signal routing sandbox, and archival calibration suite",
+            "100% serverless, static hosting on GitHub Pages and Cloudflare Pages"
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 2: WEB TECH STACK",
+          title: "Modern Browser Capabilities & Technical Foundation",
+          cards: [
+            {
+              title: "AudioWorklet Thread",
+              color: "var(--accent-blue)",
+              bullets: [
+                "High-priority real-time audio thread executing outside main UI context.",
+                "Guarantees glitch-free audio processing even during heavy page animations.",
+                "Handles sample rates up to 96 kHz with buffer sizes down to 128 samples.",
+                "Eliminates legacy ScriptProcessorNode latency and stuttering."
+              ]
+            },
+            {
+              title: "WebAssembly (Wasm)",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Near-native execution speed for C++20 and Rust DSP algorithms.",
+                "Direct compilation from Track 1 desktop DSP core via Emscripten.",
+                "SIMD acceleration (128-bit vectorization) supported in all modern browsers.",
+                "Single shared codebase powering both VST plugins and web browser applications."
+              ]
+            },
+            {
+              title: "Zero-Install Delivery",
+              color: "var(--accent-green)",
+              bullets: [
+                "No plugin installers, security permissions, or license dongles required.",
+                "Instant access for historians, students, and engineers globally.",
+                "Static hosting directly on WBSps.ca via GitHub Pages.",
+                "Zero server maintenance overhead or ongoing cloud compute costs."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 2: FEATURE MATRIX",
+          title: "Interactive Console Sandbox & Virtual Rack",
+          cards: [
+            {
+              title: "Virtual Broadcast Rack Features",
+              color: "var(--accent-blue)",
+              bullets: [
+                "Drag-and-Drop Console Bays: Insert M404 filters, M462 EQs, and M406 compressors.",
+                "Flexible Audio Sources: Formant speech, test tones (1k, 10k), pink noise, and microphone input.",
+                "Tactile Rotary Knobs: Smooth drag physics with mouse and touchscreen support.",
+                "Animated 60 fps Sifam retro VU meters rendered on HTML5 Canvas."
+              ]
+            },
+            {
+              title: "Educational & Archival Value",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Interactive Signal Flow: Explore gain staging, frequency carving, and dynamic limiting.",
+                "A/B Sound Comparison: Instantly toggle between flat digital audio and Ward-Beck coloration.",
+                "Preset Sharing: Save and load custom console setups via URL parameters or JSON files.",
+                "Curated historical presets modeled after famous 1970s CBC radio setups."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 2: PROFESSIONAL TOOLS",
+          title: "Archival Audio Inspection & Broadcast Compliance",
+          cards: [
+            {
+              title: "ITU-R BS.1770 LUFS",
+              color: "var(--accent-red)",
+              bullets: [
+                "Integrated, short-term, and momentary loudness measurement.",
+                "Calibrated to CBC and EBU R128 broadcast delivery standards.",
+                "Loudness Range (LRA) calculation for archival digitized recordings."
+              ]
+            },
+            {
+              title: "Phase & Stereo Scope",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Real-time Phase Correlation meter (-1.0 to +1.0).",
+                "Lissajous X-Y vector display detecting stereo phase cancellation and tape head azimuth errors.",
+                "Mono compatibility verification tool for archival speech."
+              ]
+            },
+            {
+              title: "Vintage Ballistics",
+              color: "var(--accent-green)",
+              bullets: [
+                "Authentic BBC PPM (Peak Programme Meter) ballistic response (4 ms attack, 1.5 s release).",
+                "Side-by-side comparison between standard ANSI VU, BBC PPM, and True-Peak digital meters."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 2: EXECUTION PLAN",
+          title: "Track 2 Milestone Roadmap & Delivery",
+          cards: [
+            {
+              title: "Phase 1: Wasm Core",
+              color: "var(--accent-blue)",
+              bullets: [
+                "Jan 01 - Jan 25, 2027",
+                "Port C++ DSP algorithms to WebAssembly via Emscripten.",
+                "Implement AudioWorklet processor and lock-free ring buffers.",
+                "Verify zero audio dropouts."
+              ]
+            },
+            {
+              title: "Phase 2: Sandbox UI",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Jan 25 - Mar 01, 2027",
+                "Build HTML5 Canvas / WebGL console interface.",
+                "Implement rotary knob physics and module drag-and-drop.",
+                "Connect real-time VU and PPM meters."
+              ]
+            },
+            {
+              title: "Phase 3: Tools & Presets",
+              color: "var(--accent-red)",
+              bullets: [
+                "Mar 01 - Apr 01, 2027",
+                "Implement ITU-R BS.1770 LUFS and phase meters.",
+                "Develop preset management and audio file drag-and-drop.",
+                "Build interactive schematic viewer."
+              ]
+            },
+            {
+              title: "Phase 4: Launch",
+              color: "var(--accent-green)",
+              bullets: [
+                "Apr 01 - Apr 30, 2027",
+                "Cross-browser testing (Chrome, Safari, iOS, Firefox).",
+                "Deploy static build to WBSps.ca web root.",
+                "Publish documentation and interactive tour."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    track3: {
+      file: "track3_online_microcom_intercom.pptx",
+      name: "Track 3: Cloud MicroCOM",
+      slides: [
+        {
+          type: "title",
+          tag: "TRACK 3 TECHNICAL PROPOSAL",
+          title: "Cloud MicroCOM: Next-Gen Online Broadcast Intercom",
+          subtitle: "Sub-40ms Low-Latency WebRTC Comms, Matrix Routing & Broadcast Gateways",
+          highlights: [
+            "Evolving the 1988 Ward-Beck MicroCOM II/III matrix into a cloud-native intercom system",
+            "Ultra-low latency audio streaming via WebRTC Selective Forwarding Units (SFUs)",
+            "Point-to-point, party lines, IFB auto-ducking, and virtual M7880 keypanels",
+            "Physical studio gateway bridging cloud talkback into AES67, Dante, and SIP networks"
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 3: THE EVOLUTION",
+          title: "From 1988 MicroCOM II to Cloud Production Comms",
+          cards: [
+            {
+              title: "The 1988 Milestone",
+              color: "var(--accent-blue)",
+              bullets: [
+                "Ward-Beck MicroCOM II was one of the world's first microprocessor-controlled intercom matrices.",
+                "Controlled via 8086 MS-DOS assignment software (MCOM.EXE).",
+                "Supported up to 2048 crosspoints across 32 productions.",
+                "Standardized broadcast talkback across North American television networks."
+              ]
+            },
+            {
+              title: "The microcom-sim Step",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Preserved the 8086 DOS software running in browser via TypeScript emulation.",
+                "Local multi-tab matrix audio running in a browser SharedWorker.",
+                "Proved browser feasibility for matrix assignment and panel routing.",
+                "Limited to a single computer without remote network participation."
+              ]
+            },
+            {
+              title: "The Cloud MicroCOM Vision",
+              color: "var(--accent-green)",
+              bullets: [
+                "True multi-user cloud intercom for distributed broadcast crews.",
+                "Global remote production (REMI), live streaming, and esports.",
+                "Zero proprietary hardware required for field operators.",
+                "Seamless bridge to existing studio broadcast matrices."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 3: NETWORK TOPOLOGIES",
+          title: "WebRTC Streaming Architecture: Why SFU?",
+          cards: [
+            {
+              title: "Mesh Topology (Rejected)",
+              color: "var(--accent-red)",
+              bullets: [
+                "Direct peer-to-peer connections between every browser.",
+                "Bandwidth scales at O(N^2) upstream/downstream per station.",
+                "Collapses beyond 4 to 6 simultaneous participants.",
+                "Unacceptable for 32+ station broadcast productions."
+              ]
+            },
+            {
+              title: "MCU Mixing (Rejected)",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Server decodes, mixes, and re-encodes a single audio stream per user.",
+                "Enormous server CPU load and added encoding latency (+30 ms).",
+                "Destroys individual crosspoint listening and selective muting.",
+                "Incompatible with broadcast IFB and private director talkback."
+              ]
+            },
+            {
+              title: "WebRTC SFU (Recommended)",
+              color: "var(--accent-green)",
+              bullets: [
+                "Selective Forwarding Unit (e.g. LiveKit / Mediasoup).",
+                "Each station sends 1 upstream audio feed; server routes packets without transcoding.",
+                "Sub-40ms glass-to-glass latency across broadband.",
+                "Scales effortlessly to 64+ stations with individual crosspoint control."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 3: OPERATIONAL WORKFLOWS",
+          title: "Broadcast Matrix Features & Talkback Logic",
+          cards: [
+            {
+              title: "Crosspoint Switching & Calls",
+              color: "var(--accent-blue)",
+              bullets: [
+                "Point-to-Point (Private Call): Full-duplex private line between specific stations.",
+                "Party Lines & Conference Rings: Shared talk loops (Video Ops, Audio Crew, Lighting).",
+                "Latching vs. Momentary Push-to-Talk (PTT): Tap to latch ON/OFF, hold for momentary talk.",
+                "Legacy MCOM File Support: Direct ingestion and export of historical .MTX, .TMA, and .EPC files."
+              ]
+            },
+            {
+              title: "IFB & Hardware Integration",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Interruptible Foldback (IFB) Ducking: Talent hears program feed continuously; talkback ducks feed by -20 dB.",
+                "Physical Broadcast Gateway Bridge: Headless Docker container running PipeWire/GStreamer.",
+                "Bridges WebRTC cloud channels directly into physical AES67 / Dante / SIP streams.",
+                "Connects mobile phone talkback directly to legacy Ward-Beck analog racks."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "TRACK 3: EXECUTION PLAN",
+          title: "Track 3 Milestone Roadmap & Delivery",
+          cards: [
+            {
+              title: "Phase 1: SFU Core",
+              color: "var(--accent-blue)",
+              bullets: [
+                "Feb 01 - Mar 01, 2027",
+                "Deploy LiveKit / Mediasoup WebRTC SFU server.",
+                "Benchmark Opus voice packetization and latency under packet loss.",
+                "Achieve sub-40ms round-trip target."
+              ]
+            },
+            {
+              title: "Phase 2: Matrix Router",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Mar 01 - Apr 10, 2027",
+                "Implement matrix crosspoint switching logic in TypeScript.",
+                "Build IFB program audio auto-ducking engine.",
+                "Implement legacy .MTX/.TMA file parser."
+              ]
+            },
+            {
+              title: "Phase 3: Virtual Panels",
+              color: "var(--accent-red)",
+              bullets: [
+                "Apr 10 - May 15, 2027",
+                "Design responsive M7880 rackmount and turret UI.",
+                "Implement mobile PWA with Push-To-Talk and tally LEDs.",
+                "Integrate browser Acoustic Echo Cancellation (AEC)."
+              ]
+            },
+            {
+              title: "Phase 4: Broadcast Trial",
+              color: "var(--accent-green)",
+              bullets: [
+                "May 15 - Jun 30, 2027",
+                "Deploy Dockerized AES67/Dante hardware bridge.",
+                "Live production field trial on remote multi-cam broadcast.",
+                "Public beta release on WBSps.ca."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    master: {
+      file: "master_2030_roadmap.pptx",
+      name: "Master Strategic Roadmap",
+      slides: [
+        {
+          type: "title",
+          tag: "WARD-BECK SYSTEMS 2030",
+          title: "Master Strategic Roadmap: Audio Engineering & Preservation",
+          subtitle: "A Unified Tri-Track Initiative: VST Plugins · Web Audio Applications · Cloud Intercom",
+          highlights: [
+            "Preserving Canadian broadcast heritage through modern, cutting-edge software",
+            "Synthesizing archival engineering notes, circuit schematics, and digital DSP",
+            "Deploying professional studio plugins, zero-install web tools, and low-latency intercom"
+          ]
+        },
+        {
+          type: "grid",
+          tag: "2030 MASTER STRATEGY",
+          title: "Tri-Track Master Strategic Framework",
+          cards: [
+            {
+              title: "Track 1: VST/AU/AAX Plugins",
+              color: "var(--accent-blue)",
+              bullets: [
+                "M404 Filter, M462 4-Band Parametric EQ, M406 PWM Compressor, M480 Limiter.",
+                "Dual-engine: Eco VCA Mode & 8x Oversampled PWM Chopper Mode.",
+                "Unified Master Channel Strip + 3 Standalone Modular Plugins.",
+                "Targeting DAWs: Pro Tools, Logic Pro, Reaper, Ableton Live."
+              ]
+            },
+            {
+              title: "Track 2: Online Web Apps",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "Web Audio API, AudioWorklet, and WebAssembly compilation.",
+                "Interactive console sandbox & patchbay on WBSps.ca.",
+                "Archival broadcast compliance tools (ITU-R BS.1770 LUFS, phase scopes).",
+                "100% static, zero-cost serverless hosting."
+              ]
+            },
+            {
+              title: "Track 3: Cloud MicroCOM",
+              color: "var(--accent-green)",
+              bullets: [
+                "WebRTC SFU streaming architecture (<40ms latency).",
+                "MicroCOM II/III matrix crosspoint switching and IFB auto-ducking.",
+                "Virtual M7880 rackmount panels, talent turrets, and mobile PTT.",
+                "Hardware gateway bridging to AES67, Dante, and SIP broadcast gear."
+              ]
+            }
+          ]
+        },
+        {
+          type: "grid",
+          tag: "2030 MASTER SCHEDULE",
+          title: "Coordinated Master Development Timeline",
+          cards: [
+            {
+              title: "Q4 2026 - Q1 2027",
+              color: "var(--accent-blue)",
+              bullets: [
+                "Circuit schematic audit & LTspice modeling (M404, M462, M406).",
+                "Core DSP development in C++20 (ZDF filters & PWM chopper).",
+                "WebAssembly compilation pipeline setup."
+              ]
+            },
+            {
+              title: "Q1 2027 - Q2 2027",
+              color: "var(--accent-yellow)",
+              bullets: [
+                "JUCE desktop plugin shells & vector UI layout.",
+                "Web AudioWorklet console sandbox launch on WBSps.ca.",
+                "WebRTC SFU deployment and latency validation."
+              ]
+            },
+            {
+              title: "Q2 2027 - Q3 2027",
+              color: "var(--accent-green)",
+              bullets: [
+                "VST3/AU/AAX commercial & preservation release.",
+                "Full MicroCOM cloud matrix beta with IFB ducking.",
+                "AES67 / Dante hardware bridge production deployment."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  };
+
+  let currentDeckKey = "track1";
+  let currentSlideIndex = 0;
+
+  const stage = document.getElementById('slideStage');
+  const counter = document.getElementById('slideCounter');
+  const downloadBtn = document.getElementById('downloadPptxBtn');
+  const tabs = document.querySelectorAll('.tab-btn');
+
+  function renderSlide() {
+    const deck = decks[currentDeckKey];
+    const slide = deck.slides[currentSlideIndex];
+    counter.textContent = `Slide ${currentSlideIndex + 1} of ${deck.slides.length}`;
+    downloadBtn.href = deck.file;
+    downloadBtn.setAttribute('download', deck.file);
+
+    if (slide.type === "title") {
+      stage.innerHTML = `
+        <div class="title-slide-container">
+          <div class="title-slide-tag">${slide.tag}</div>
+          <h2 class="title-slide-heading">${slide.title}</h2>
+          <div class="title-slide-sub">${slide.subtitle}</div>
+          <div class="title-slide-highlights">
+            ${slide.highlights.map(h => `<div>— ${h}</div>`).join('')}
+          </div>
+        </div>
+      `;
+    } else if (slide.type === "grid") {
+      stage.innerHTML = `
+        <div class="slide-header">
+          <div class="slide-tag">${slide.tag}</div>
+          <h2 class="slide-title">${slide.title}</h2>
+        </div>
+        <div class="slide-grid">
+          ${slide.cards.map(card => `
+            <div class="slide-card">
+              <div class="card-stripe" style="background: ${card.color};"></div>
+              <div class="card-title">${card.title}</div>
+              <ul class="card-bullets">
+                ${card.bullets.map(b => `<li>${b}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  }
+
+  function changeDeck(key) {
+    currentDeckKey = key;
+    currentSlideIndex = 0;
+    tabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-deck') === key));
+    renderSlide();
+  }
+
+  function nextSlide() {
+    const max = decks[currentDeckKey].slides.length;
+    if (currentSlideIndex < max - 1) {
+      currentSlideIndex++;
+      renderSlide();
+    }
+  }
+
+  function prevSlide() {
+    if (currentSlideIndex > 0) {
+      currentSlideIndex--;
+      renderSlide();
+    }
+  }
+
+  // Event Listeners
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => changeDeck(btn.getAttribute('data-deck')));
+  });
+  document.getElementById('nextBtn').addEventListener('click', nextSlide);
+  document.getElementById('prevBtn').addEventListener('click', prevSlide);
+
+  // Keyboard Navigation
+  window.addEventListener('keydown', (e) => {
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+      e.preventDefault();
+      nextSlide();
+    } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+      e.preventDefault();
+      prevSlide();
+    }
+  });
+
+  // Fullscreen support
+  document.getElementById('fullscreenBtn').addEventListener('click', () => {
+    const el = document.getElementById('stageWrapper');
+    if (!document.fullscreenElement) {
+      el.requestFullscreen().catch(err => alert("Fullscreen error: " + err));
+    } else {
+      document.exitFullscreen();
+    }
+  });
+
+  // Initial render
+  renderSlide();
+</script>
+</body>
+</html>

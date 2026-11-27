@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ward-Beck Systems 2030: Interactive Broadcast Suite</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+  :root {
+    --bg-dark: #1a1a1c;
+    --panel-chassis: #2a2c30;
+    --panel-header: #1e2023;
+    --panel-border: #3d4148;
+    --bezel: #121315;
+    --accent-red: #d9383a;
+    --accent-blue: #2a75d3;
+    --accent-yellow: #f5a623;
+    --accent-green: #2ecc71;
+    --meter-bg: #f8f6e8;
+    --meter-needle: #1e1e1e;
+    --text-main: #f0f2f5;
+    --text-muted: #9aa0a6;
+    --wbs-cream: #ece6d2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Inter', -apple-system, sans-serif;
+    padding: 24px 16px 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .app-container {
+    width: 100%;
+    max-width: 1240px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  header.masthead {
+    background: linear-gradient(180deg, #282a2e 0%, #1e2023 100%);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+  .title-group h1 {
+    font-family: 'Courier Prime', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--wbs-cream);
+    text-transform: uppercase;
+  }
+  .title-group p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  .masthead-nav {
+    display: flex;
+    gap: 12px;
+  }
+  .btn-nav {
+    background: #36393f;
+    border: 1px solid #4f545c;
+    color: var(--wbs-cream);
+    font-size: 12px;
+    font-family: 'Courier Prime', monospace;
+    padding: 6px 12px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  .btn-nav:hover {
+    background: #4f545c;
+    color: #fff;
+  }
+
+  /* Audio Source Toolbar */
+  .source-bar {
+    background: var(--panel-chassis);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .source-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-main {
+    background: var(--accent-blue);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    transition: transform 0.05s ease, background 0.15s ease;
+  }
+  .btn-main:active { transform: scale(0.97); }
+  .btn-main.running { background: var(--accent-red); }
+  select.select-input {
+    background: #18191c;
+    border: 1px solid #4f545c;
+    color: var(--wbs-cream);
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+
+  /* Main Rack Layout */
+  .rack-chassis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .rack-module {
+    background: linear-gradient(180deg, #32353b 0%, #25272a 100%);
+    border: 2px solid var(--panel-border);
+    border-radius: 6px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 24px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .module-header {
+    background: var(--panel-header);
+    border-bottom: 1px solid var(--panel-border);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .module-header h2 {
+    font-family: 'Courier Prime', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--wbs-cream);
+  }
+  .module-tag {
+    font-size: 10px;
+    background: #18191c;
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: var(--text-muted);
+    border: 1px solid #3d4148;
+    text-transform: uppercase;
+  }
+  .module-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+
+  /* Knobs and Controls */
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: 'Courier Prime', monospace;
+    color: #cbd5e1;
+    text-transform: uppercase;
+  }
+  .control-value {
+    color: var(--accent-yellow);
+    font-weight: 600;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: #18191c;
+    border-radius: 3px;
+    outline: none;
+    border: 1px solid #3d4148;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--wbs-cream);
+    border: 2px solid #222;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.6);
+  }
+
+  /* Meters */
+  .meter-box {
+    background: #121315;
+    border: 2px solid #2c2f35;
+    border-radius: 6px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  canvas.vu-canvas {
+    background: var(--meter-bg);
+    border: 2px solid #333;
+    border-radius: 4px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  /* Intercom / MicroCOM Module */
+  .intercom-chassis {
+    background: #202225;
+    border: 2px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .intercom-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #36393f;
+    padding-bottom: 8px;
+  }
+  .intercom-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .crosspoint-card {
+    background: #2f3136;
+    border: 1px solid #40444b;
+    border-radius: 5px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+  }
+  .crosspoint-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--wbs-cream);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tally-led {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #444;
+    box-shadow: 0 0 2px #000;
+    transition: background 0.1s ease, box-shadow 0.1s ease;
+  }
+  .tally-led.active {
+    background: var(--accent-red);
+    box-shadow: 0 0 10px var(--accent-red);
+  }
+  .tally-led.listen {
+    background: var(--accent-green);
+    box-shadow: 0 0 10px var(--accent-green);
+  }
+  .btn-ptt {
+    width: 100%;
+    padding: 10px 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border: 1px solid #4f545c;
+    background: #36393f;
+    color: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.08s ease;
+  }
+  .btn-ptt:active, .btn-ptt.latched {
+    background: var(--accent-red);
+    border-color: #ff5c5c;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+  }
+
+  /* Footer & Quick Links */
+  footer.doc-links {
+    margin-top: 10px;
+    border-top: 1px solid var(--panel-border);
+    padding-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  footer.doc-links a {
+    color: var(--accent-blue);
+    text-decoration: none;
+  }
+  footer.doc-links a:hover {
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Top Masthead -->
+  <header class="masthead">
+    <div class="title-group">
+      <h1>Ward-Beck Systems 2030</h1>
+      <p>Interactive Prototype: M404 Filter · M462 Parametric EQ · M406 PWM Compressor · M480 Limiter · MicroCOM Intercom</p>
+    </div>
+    <div class="masthead-nav">
+      <a class="btn-nav" href="presentations/index.html">Slide Decks (.pptx)</a>
+      <a class="btn-nav" href="gantt/README.md">Gantt Schedules</a>
+      <a class="btn-nav" href="eq_compressor_limiter_audit.md">DSP Audit</a>
+      <a class="btn-nav" href="audit_proposals.md">Proposals</a>
+    </div>
+  </header>
+
+  <!-- Audio Source & Transport Bar -->
+  <section class="source-bar">
+    <div class="source-controls">
+      <button id="toggleAudioBtn" class="btn-main">▶ Start Audio Engine</button>
+      <select id="sourceSelect" class="select-input">
+        <option value="speech">Simulated Broadcast Speech (Formants)</option>
+        <option value="test_tone">1 kHz Precision Test Tone</option>
+        <option value="pink_noise">Wideband Broadcast Noise</option>
+        <option value="mic">Live Microphone Input</option>
+      </select>
+      <label style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+        <input type="checkbox" id="bypassAll"> Bypass Entire Chain
+      </label>
+    </div>
+    <div style="font-size: 12px; color: var(--text-muted); font-family: 'Courier Prime', monospace;">
+      Engine: <span id="engineBadge" style="color: var(--accent-green); font-weight: bold;">WebAudio 48kHz (Active)</span>
+    </div>
+  </section>
+
+  <!-- Rack Chassis: Track 1 & 2 Modules -->
+  <main class="rack-chassis">
+    <!-- Module 1: M404 Filter -->
+    <article class="rack-module">
+      <div class="module-header">
+        <h2>M404 HI-LO FILTER</h2>
+        <span class="module-tag">18 dB / Oct</span>
+      </div>
+      <div class="module-body">
+        <div class="control-group">
+          <div class="control-label">
+            <span>High-Pass Filter</span>
+            <span id="hpfVal" class="control-value">40 Hz</span>
+          </div>
+          <input type="range" id="hpfFreq" min="20" max="400" step="10" value="40">
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Low-Pass Filter</span>
+            <span id="lpfVal" class="control-value">16000 Hz</span>
+          </div>
+          <input type="range" id="lpfFreq" min="4000" max="20000" step="500" value="16000">
+        </div>
+        <label style="font-size: 11px; color: #a0aec0; margin-top: auto; display: flex; align-items: center; gap: 6px;">
+          <input type="checkbox" id="m404Engaged" checked> Filter Engaged (Active)
+        </label>
+      </div>
+    </article>
+
+    <!-- Module 2: Ward-Beck Equalizer (M402 / M462A / M462B) -->
+    <article class="rack-module">
+      <div class="module-header">
+        <h2 id="eqModuleTitle">M462B 4-BAND EQ</h2>
+        <span class="module-tag" id="eqModuleTag">State-Variable</span>
+      </div>
+      <div class="module-body">
+        <div class="control-group">
+          <div class="control-label">
+            <span>Filter Topology Model</span>
+            <span id="eqModelLabel" class="control-value" style="color:var(--accent-green);">M462B (4-Band)</span>
+          </div>
+          <select id="eqModelSelect" class="select-input" style="font-size:11px;">
+            <option value="m462b" selected>M462B (1974 4-Band Fully Parametric)</option>
+            <option value="m462a">M462A (1974 3-Band Sweepable Mid Q)</option>
+            <option value="m522b">M522B (1984 ST-Series 4-Band Dual-Q)</option>
+            <option value="m402">M402 (1968 Stepped Inductor + 60Hz Notch)</option>
+          </select>
+        </div>
+        <div class="control-group" id="eqLowGroup">
+          <div class="control-label">
+            <span id="eqLowLabel">Low Band (100 Hz)</span>
+            <span id="eqLowVal" class="control-value">0.0 dB</span>
+          </div>
+          <input type="range" id="eqLowGain" min="-15" max="15" step="0.5" value="0">
+        </div>
+        <div class="control-group" id="eqLMidGroup">
+          <div class="control-label">
+            <span id="eqLMidLabel">Low-Mid (800 Hz)</span>
+            <span id="eqLMidVal" class="control-value">+2.0 dB</span>
+          </div>
+          <input type="range" id="eqLMidGain" min="-15" max="15" step="0.5" value="2">
+        </div>
+        <div class="control-group" id="eqHMidGroup">
+          <div class="control-label">
+            <span id="eqHMidLabel">High-Mid (3.2 kHz)</span>
+            <span id="eqHMidVal" class="control-value">+1.5 dB</span>
+          </div>
+          <input type="range" id="eqHMidGain" min="-15" max="15" step="0.5" value="1.5">
+        </div>
+        <div class="control-group" id="eqHighGroup">
+          <div class="control-label">
+            <span id="eqHighLabel">High Presence (10 kHz)</span>
+            <span id="eqHighVal" class="control-value">+3.0 dB</span>
+          </div>
+          <input type="range" id="eqHighGain" min="-15" max="15" step="0.5" value="3">
+        </div>
+      </div>
+    </article>
+
+    <!-- Module 3: M406 PWM Chopper Compressor -->
+    <article class="rack-module">
+      <div class="module-header">
+        <h2>M406 COMPRESSOR</h2>
+        <span class="module-tag">PWM Chopper</span>
+      </div>
+      <div class="module-body">
+        <div class="control-group">
+          <div class="control-label">
+            <span>Threshold</span>
+            <span id="compThreshVal" class="control-value">-18 dB</span>
+          </div>
+          <input type="range" id="compThresh" min="-40" max="0" step="1" value="-18">
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Compression Ratio</span>
+            <span id="compRatioVal" class="control-value">3:1</span>
+          </div>
+          <input type="range" id="compRatio" min="1.5" max="20" step="0.5" value="3">
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Release Time</span>
+            <span id="compRelVal" class="control-value">0.25 s</span>
+          </div>
+          <input type="range" id="compRelease" min="0.05" max="1.5" step="0.05" value="0.25">
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Mode (Chopper vs VCA)</span>
+            <span id="pwmModeVal" class="control-value" style="color:var(--accent-green);">Authentic PWM</span>
+          </div>
+          <select id="pwmModeSelect" class="select-input" style="font-size:11px;">
+            <option value="pwm">Authentic 8x PWM Chopper</option>
+            <option value="vca">Eco / Continuous VCA</option>
+          </select>
+        </div>
+      </div>
+    </article>
+
+    <!-- Module 4: M480 Peak Limiter & Metering -->
+    <article class="rack-module">
+      <div class="module-header">
+        <h2>M480 LIMITER & METERS</h2>
+        <span class="module-tag">Peak Ceiling</span>
+      </div>
+      <div class="module-body">
+        <div class="meter-box">
+          <canvas id="vuCanvas" class="vu-canvas" width="220" height="90"></canvas>
+          <div style="font-size: 10px; font-family: 'Courier Prime', monospace; color: var(--text-muted); display:flex; justify-content:space-between; width:100%;">
+            <span>GR: <b id="grReadout" style="color:var(--accent-red);">0.0 dB</b></span>
+            <span>OUT: <b id="outReadout" style="color:var(--wbs-cream);">-14 dBFS</b></span>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Brickwall Ceiling</span>
+            <span id="limiterCeilVal" class="control-value">-1.0 dBFS</span>
+          </div>
+          <input type="range" id="limiterCeil" min="-12" max="-0.1" step="0.1" value="-1.0">
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Limiter Release</span>
+            <span id="limiterRelVal" class="control-value">Fast (50ms)</span>
+          </div>
+          <select id="limiterRelSelect" class="select-input" style="font-size:11px;">
+            <option value="0.05">Fast Program (50ms)</option>
+            <option value="0.30">Dual Auto Recovery (300ms)</option>
+          </select>
+        </div>
+      </div>
+    </article>
+
+    <!-- Module 5: WBS 4-141 Power Summing & Distortion -->
+    <article class="rack-module">
+      <div class="module-header">
+        <h2>WBS 4-141 POWER SUMMING</h2>
+        <span class="module-tag">Console Bus & Sag</span>
+      </div>
+      <div class="module-body">
+        <div class="control-group">
+          <div class="control-label">
+            <span>Transformer Iron Saturation</span>
+            <span id="ironDriveVal" class="control-value">35%</span>
+          </div>
+          <input type="range" id="ironDrive" min="0" max="100" step="5" value="35">
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Power Rail Sag (Glue)</span>
+            <span id="railSagVal" class="control-value">40%</span>
+          </div>
+          <input type="range" id="railSag" min="0" max="100" step="5" value="40">
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Virtual Console Size</span>
+            <span id="consoleSizeVal" class="control-value">24 Channels</span>
+          </div>
+          <select id="consoleSizeSelect" class="select-input" style="font-size:11px;">
+            <option value="8">8-Channel Portable Desk</option>
+            <option value="16">16-Channel Broadcast Suite</option>
+            <option value="24" selected>24-Channel Production Console</option>
+            <option value="32">32-Channel Large-Format Master</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Bus Crosstalk / Width</span>
+            <span id="crosstalkVal" class="control-value">Active (-45 dB)</span>
+          </div>
+          <select id="crosstalkSelect" class="select-input" style="font-size:11px;">
+            <option value="off">Isolated (Digital Perfect)</option>
+            <option value="subtle" selected>Authentic Motherboard Crosstalk (-45 dB)</option>
+            <option value="vintage">Vintage Large-Frame Crosstalk (-35 dB)</option>
+          </select>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Track 3: Cloud MicroCOM Intercom Section -->
+  <section class="intercom-chassis">
+    <div class="intercom-header">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-family:'Courier Prime', monospace; font-size:16px; font-weight:700; color:var(--wbs-cream);">MICROCOM TALKBACK MATRIX</span>
+        <span class="module-tag">Track 3 Live Comms</span>
+      </div>
+      <div style="font-size:12px; color:var(--text-muted);">
+        Auto-IFB Program Ducking: <b id="ifbStatus" style="color:var(--accent-green);">IDLE (0 dB)</b>
+      </div>
+    </div>
+
+    <div class="intercom-grid">
+      <!-- Station 1: Director -->
+      <div class="crosspoint-card">
+        <div class="crosspoint-title">
+          <div class="tally-led" id="led-dir"></div>
+          <span>DIRECTOR</span>
+        </div>
+        <button class="btn-ptt" data-dest="dir">PTT TALK</button>
+      </div>
+
+      <!-- Station 2: Producer -->
+      <div class="crosspoint-card">
+        <div class="crosspoint-title">
+          <div class="tally-led" id="led-prod"></div>
+          <span>PRODUCER</span>
+        </div>
+        <button class="btn-ptt" data-dest="prod">PTT TALK</button>
+      </div>
+
+      <!-- Station 3: Audio Master -->
+      <div class="crosspoint-card">
+        <div class="crosspoint-title">
+          <div class="tally-led" id="led-audio"></div>
+          <span>AUDIO CR</span>
+        </div>
+        <button class="btn-ptt" data-dest="audio">PTT TALK</button>
+      </div>
+
+      <!-- Station 4: Camera 1 -->
+      <div class="crosspoint-card">
+        <div class="crosspoint-title">
+          <div class="tally-led" id="led-cam1"></div>
+          <span>CAMERA 1</span>
+        </div>
+        <button class="btn-ptt" data-dest="cam1">PTT TALK</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Project Documentation & Roadmap Hub -->
+  <footer class="doc-links">
+    <div>
+      Ward-Beck Systems Preservation Society &copy; 2026. Preserving Canadian Broadcast Innovation.
+    </div>
+    <div style="display:flex; gap:16px;">
+      <a href="gantt/track1_plugins_dsp.md">Track 1 DSP Docs</a>
+      <a href="gantt/track2_web_applications.md">Track 2 Web Apps</a>
+      <a href="gantt/track3_cloud_intercom.md">Track 3 Intercom</a>
+      <a href="../site/everything.html">Everything Finder</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Web Audio Context & Node Graph
+  let audioCtx = null;
+  let isRunning = false;
+  let sourceNode = null;
+  let speechOsc1 = null, speechOsc2 = null, speechGain = null;
+  let testToneOsc = null;
+  let hpfNode = null, lpfNode = null;
+  let eqLowNode = null, eqLMidNode = null, eqHMidNode = null, eqHighNode = null;
+  let compNode = null;
+  let limiterNode = null;
+  let waveshaperNode = null;
+  let railSagGain = null;
+  let currentSag = 1.0;
+  let ifbDuckingGain = null;
+  let analyserNode = null;
+  let animationId = null;
+
+  function makeDistortionCurve(amount) {
+    const k = typeof amount === 'number' ? amount : 35;
+    const n_samples = 44100;
+    const curve = new Float32Array(n_samples);
+    const drive = 1 + (k / 100) * 3.5; // drive scaling
+    const asymmetry = (k / 100) * 0.18; // 2nd harmonic transistor bias
+    const ironCore = (k / 100) * 0.25; // 3rd/5th harmonic iron saturation
+
+    for (let i = 0; i < n_samples; ++i) {
+      let x = (i * 2) / n_samples - 1;
+      let y = Math.tanh(drive * x + asymmetry * x * x) / Math.sqrt(1 + ironCore * x * x);
+      curve[i] = y;
+    }
+    return curve;
+  }
+
+  const toggleAudioBtn = document.getElementById('toggleAudioBtn');
+  const sourceSelect = document.getElementById('sourceSelect');
+  const bypassAll = document.getElementById('bypassAll');
+
+  // Meter Canvas setup
+  const vuCanvas = document.getElementById('vuCanvas');
+  const vuCtx = vuCanvas.getContext('2d');
+  let currentNeedleAngle = -0.7; // Radians
+
+  function initAudioContext() {
+    if (audioCtx) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContextClass();
+
+    // 1. M404 Filters
+    hpfNode = audioCtx.createBiquadFilter();
+    hpfNode.type = 'highpass';
+    hpfNode.frequency.value = parseFloat(document.getElementById('hpfFreq').value);
+    hpfNode.Q.value = 1.0;
+
+    lpfNode = audioCtx.createBiquadFilter();
+    lpfNode.type = 'lowpass';
+    lpfNode.frequency.value = parseFloat(document.getElementById('lpfFreq').value);
+    lpfNode.Q.value = 1.0;
+
+    // 2. M462 4-Band Parametric EQ
+    eqLowNode = audioCtx.createBiquadFilter();
+    eqLowNode.type = 'lowshelf';
+    eqLowNode.frequency.value = 100;
+    eqLowNode.gain.value = parseFloat(document.getElementById('eqLowGain').value);
+
+    eqLMidNode = audioCtx.createBiquadFilter();
+    eqLMidNode.type = 'peaking';
+    eqLMidNode.frequency.value = 800;
+    eqLMidNode.Q.value = 1.4;
+    eqLMidNode.gain.value = parseFloat(document.getElementById('eqLMidGain').value);
+
+    eqHMidNode = audioCtx.createBiquadFilter();
+    eqHMidNode.type = 'peaking';
+    eqHMidNode.frequency.value = 3200;
+    eqHMidNode.Q.value = 1.4;
+    eqHMidNode.gain.value = parseFloat(document.getElementById('eqHMidGain').value);
+
+    eqHighNode = audioCtx.createBiquadFilter();
+    eqHighNode.type = 'highshelf';
+    eqHighNode.frequency.value = 10000;
+    eqHighNode.gain.value = parseFloat(document.getElementById('eqHighGain').value);
+
+    // 3. M406 Dynamics (DynamicsCompressorNode)
+    compNode = audioCtx.createDynamicsCompressor();
+    compNode.threshold.value = parseFloat(document.getElementById('compThresh').value);
+    compNode.ratio.value = parseFloat(document.getElementById('compRatio').value);
+    compNode.attack.value = 0.005;
+    compNode.release.value = parseFloat(document.getElementById('compRelease').value);
+
+    // 4. M480 Limiter / Master Saturation
+    limiterNode = audioCtx.createDynamicsCompressor();
+    limiterNode.threshold.value = parseFloat(document.getElementById('limiterCeil').value);
+    limiterNode.ratio.value = 20.0;
+    limiterNode.attack.value = 0.001;
+    limiterNode.release.value = parseFloat(document.getElementById('limiterRelSelect').value);
+
+    // 5. WBS 4-141 Power Summing & Distortion Stage
+    waveshaperNode = audioCtx.createWaveShaper();
+    waveshaperNode.curve = makeDistortionCurve(parseFloat(document.getElementById('ironDrive').value));
+    waveshaperNode.oversample = '4x';
+
+    railSagGain = audioCtx.createGain();
+    railSagGain.gain.value = 1.0;
+
+    // 6. IFB Ducking Node (for MicroCOM Talkback)
+    ifbDuckingGain = audioCtx.createGain();
+    ifbDuckingGain.gain.value = 1.0;
+
+    // 7. Analyser
+    analyserNode = audioCtx.createAnalyser();
+    analyserNode.fftSize = 256;
+
+    // Connect Signal Chain
+    // source -> hpf -> lpf -> eqLow -> eqLMid -> eqHMid -> eqHigh -> comp -> limiter -> waveshaper -> railSag -> ifbDucking -> analyser -> destination
+    hpfNode.connect(lpfNode);
+    lpfNode.connect(eqLowNode);
+    eqLowNode.connect(eqLMidNode);
+    eqLMidNode.connect(eqHMidNode);
+    eqHighNode.connect(compNode);
+    compNode.connect(limiterNode);
+    limiterNode.connect(waveshaperNode);
+    waveshaperNode.connect(railSagGain);
+    railSagGain.connect(ifbDuckingGain);
+    ifbDuckingGain.connect(analyserNode);
+    analyserNode.connect(audioCtx.destination);
+
+    startMeterAnimation();
+  }
+
+  function startSelectedSource() {
+    stopCurrentSource();
+    if (!audioCtx) initAudioContext();
+
+    const sourceType = sourceSelect.value;
+    if (sourceType === 'speech') {
+      // Simulate speech formants
+      speechOsc1 = audioCtx.createOscillator();
+      speechOsc2 = audioCtx.createOscillator();
+      speechGain = audioCtx.createGain();
+
+      speechOsc1.type = 'sawtooth';
+      speechOsc1.frequency.value = 140; // Fundamental pitch
+
+      speechOsc2.type = 'square';
+      speechOsc2.frequency.value = 280;
+
+      speechGain.gain.value = 0.15;
+      speechOsc1.connect(speechGain);
+      speechOsc2.connect(speechGain);
+      speechGain.connect(hpfNode);
+
+      speechOsc1.start();
+      speechOsc2.start();
+    } else if (sourceType === 'test_tone') {
+      testToneOsc = audioCtx.createOscillator();
+      testToneOsc.type = 'sine';
+      testToneOsc.frequency.value = 1000;
+      const toneGain = audioCtx.createGain();
+      toneGain.gain.value = 0.2;
+      testToneOsc.connect(toneGain);
+      toneGain.connect(hpfNode);
+      testToneOsc.start();
+    } else if (sourceType === 'pink_noise') {
+      // White/pink noise buffer
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        output[i] = (b0 + b1 + b2) * 0.05;
+      }
+      const noiseSource = audioCtx.createBufferSource();
+      noiseSource.buffer = noiseBuffer;
+      noiseSource.loop = true;
+      noiseSource.connect(hpfNode);
+      noiseSource.start();
+      sourceNode = noiseSource;
+    } else if (sourceType === 'mic') {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+          const micSource = audioCtx.createMediaStreamSource(stream);
+          micSource.connect(hpfNode);
+          sourceNode = micSource;
+        }).catch(err => alert("Microphone access denied: " + err));
+      }
+    }
+  }
+
+  function stopCurrentSource() {
+    if (speechOsc1) { try { speechOsc1.stop(); speechOsc1.disconnect(); } catch(e){} speechOsc1 = null; }
+    if (speechOsc2) { try { speechOsc2.stop(); speechOsc2.disconnect(); } catch(e){} speechOsc2 = null; }
+    if (testToneOsc) { try { testToneOsc.stop(); testToneOsc.disconnect(); } catch(e){} testToneOsc = null; }
+    if (sourceNode && sourceNode.stop) { try { sourceNode.stop(); sourceNode.disconnect(); } catch(e){} sourceNode = null; }
+  }
+
+  toggleAudioBtn.addEventListener('click', () => {
+    if (!isRunning) {
+      initAudioContext();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      startSelectedSource();
+      toggleAudioBtn.textContent = '■ Stop Audio Engine';
+      toggleAudioBtn.classList.add('running');
+      isRunning = true;
+    } else {
+      stopCurrentSource();
+      toggleAudioBtn.textContent = '▶ Start Audio Engine';
+      toggleAudioBtn.classList.remove('running');
+      isRunning = false;
+    }
+  });
+
+  sourceSelect.addEventListener('change', () => {
+    if (isRunning) startSelectedSource();
+  });
+
+  // UI Slider Bindings
+  document.getElementById('hpfFreq').addEventListener('input', e => {
+    document.getElementById('hpfVal').textContent = e.target.value + ' Hz';
+    if (hpfNode) hpfNode.frequency.value = parseFloat(e.target.value);
+  });
+  document.getElementById('lpfFreq').addEventListener('input', e => {
+    document.getElementById('lpfVal').textContent = e.target.value + ' Hz';
+    if (lpfNode) lpfNode.frequency.value = parseFloat(e.target.value);
+  });
+  document.getElementById('m404Engaged').addEventListener('change', e => {
+    if (hpfNode && lpfNode) {
+      if (e.target.checked) {
+        hpfNode.frequency.value = parseFloat(document.getElementById('hpfFreq').value);
+        lpfNode.frequency.value = parseFloat(document.getElementById('lpfFreq').value);
+      } else {
+        hpfNode.frequency.value = 10;
+        lpfNode.frequency.value = 22000;
+      }
+    }
+  });
+
+  document.getElementById('eqLowGain').addEventListener('input', e => {
+    document.getElementById('eqLowVal').textContent = (e.target.value > 0 ? '+' : '') + e.target.value + ' dB';
+    if (eqLowNode) eqLowNode.gain.value = parseFloat(e.target.value);
+  });
+  document.getElementById('eqLMidGain').addEventListener('input', e => {
+    document.getElementById('eqLMidVal').textContent = (e.target.value > 0 ? '+' : '') + e.target.value + ' dB';
+    if (eqLMidNode) eqLMidNode.gain.value = parseFloat(e.target.value);
+  });
+  document.getElementById('eqHMidGain').addEventListener('input', e => {
+    document.getElementById('eqHMidVal').textContent = (e.target.value > 0 ? '+' : '') + e.target.value + ' dB';
+    if (eqHMidNode) eqHMidNode.gain.value = parseFloat(e.target.value);
+  });
+  document.getElementById('eqHighGain').addEventListener('input', e => {
+    document.getElementById('eqHighVal').textContent = (e.target.value > 0 ? '+' : '') + e.target.value + ' dB';
+    if (eqHighNode) eqHighNode.gain.value = parseFloat(e.target.value);
+  });
+
+  // EQ Filter Topology Selector (M402, M462A, M462B)
+  document.getElementById('eqModelSelect').addEventListener('change', e => {
+    const model = e.target.value;
+    const title = document.getElementById('eqModuleTitle');
+    const tag = document.getElementById('eqModuleTag');
+    const label = document.getElementById('eqModelLabel');
+
+    if (model === 'm462b') {
+      title.textContent = 'M462B 4-BAND EQ';
+      tag.textContent = 'State-Variable';
+      label.textContent = 'M462B (4-Band)';
+      document.getElementById('eqLowLabel').textContent = 'Low Band (100 Hz)';
+      document.getElementById('eqLMidLabel').textContent = 'Low-Mid (800 Hz)';
+      document.getElementById('eqHMidLabel').textContent = 'High-Mid (3.2 kHz)';
+      document.getElementById('eqHighLabel').textContent = 'High Presence (10 kHz)';
+      document.getElementById('eqLMidGroup').style.display = 'flex';
+      document.getElementById('eqHMidGroup').style.display = 'flex';
+      if (eqLowNode) { eqLowNode.type = 'lowshelf'; eqLowNode.frequency.value = 100; }
+      if (eqLMidNode) { eqLMidNode.type = 'peaking'; eqLMidNode.frequency.value = 800; eqLMidNode.Q.value = 1.4; }
+      if (eqHMidNode) { eqHMidNode.type = 'peaking'; eqHMidNode.frequency.value = 3200; eqHMidNode.Q.value = 1.4; }
+      if (eqHighNode) { eqHighNode.type = 'highshelf'; eqHighNode.frequency.value = 10000; }
+    } else if (model === 'm462a') {
+      title.textContent = 'M462A 3-BAND EQ';
+      tag.textContent = 'Sweepable Mid Q';
+      label.textContent = 'M462A (3-Band)';
+      document.getElementById('eqLowLabel').textContent = 'Low Shelf (25–400 Hz)';
+      document.getElementById('eqLMidLabel').textContent = 'Sweep Mid (400–6.4 kHz, Variable Q)';
+      document.getElementById('eqHMidGroup').style.display = 'none';
+      document.getElementById('eqHighLabel').textContent = 'High Shelf (1.6–25 kHz)';
+      if (eqLowNode) { eqLowNode.type = 'lowshelf'; eqLowNode.frequency.value = 80; }
+      if (eqLMidNode) { eqLMidNode.type = 'peaking'; eqLMidNode.frequency.value = 2400; eqLMidNode.Q.value = 2.0; }
+      if (eqHighNode) { eqHighNode.type = 'highshelf'; eqHighNode.frequency.value = 8000; }
+    } else if (model === 'm522b') {
+      title.textContent = 'M522B ST STEREO EQ';
+      tag.textContent = 'ST-Series Dual-Q';
+      label.textContent = 'M522B (4-Band Dual-Q)';
+      document.getElementById('eqLowLabel').textContent = 'LF Shelf (30–200 Hz)';
+      document.getElementById('eqLMidLabel').textContent = 'Mid-1 (100–1600 Hz, Switched Q)';
+      document.getElementById('eqHMidLabel').textContent = 'Mid-2 (800–12800 Hz, Switched Q)';
+      document.getElementById('eqHighLabel').textContent = 'HF Shelf (3.5–15 kHz)';
+      document.getElementById('eqLMidGroup').style.display = 'flex';
+      document.getElementById('eqHMidGroup').style.display = 'flex';
+      if (eqLowNode) { eqLowNode.type = 'lowshelf'; eqLowNode.frequency.value = 120; }
+      if (eqLMidNode) { eqLMidNode.type = 'peaking'; eqLMidNode.frequency.value = 600; eqLMidNode.Q.value = 2.5; }
+      if (eqHMidNode) { eqHMidNode.type = 'peaking'; eqHMidNode.frequency.value = 4000; eqHMidNode.Q.value = 2.5; }
+      if (eqHighNode) { eqHighNode.type = 'highshelf'; eqHighNode.frequency.value = 12000; }
+    } else if (model === 'm402') {
+      title.textContent = 'M402 EFFECTS EQ';
+      tag.textContent = 'Stepped Inductor';
+      label.textContent = 'M402 (1968 Stepped)';
+      document.getElementById('eqLowLabel').textContent = 'Low Shelf Step (100 Hz)';
+      document.getElementById('eqLMidLabel').textContent = 'Presence Step (3.0 kHz)';
+      document.getElementById('eqHMidLabel').textContent = '60 Hz Line Notch Filter';
+      document.getElementById('eqHMidGroup').style.display = 'flex';
+      document.getElementById('eqHighLabel').textContent = 'High Shelf Step (10 kHz)';
+      if (eqLowNode) { eqLowNode.type = 'lowshelf'; eqLowNode.frequency.value = 100; }
+      if (eqLMidNode) { eqLMidNode.type = 'peaking'; eqLMidNode.frequency.value = 3000; eqLMidNode.Q.value = 3.0; }
+      if (eqHMidNode) { eqHMidNode.type = 'notch'; eqHMidNode.frequency.value = 60; eqHMidNode.Q.value = 10.0; }
+      if (eqHighNode) { eqHighNode.type = 'highshelf'; eqHighNode.frequency.value = 10000; }
+    }
+  });
+
+  document.getElementById('compThresh').addEventListener('input', e => {
+    document.getElementById('compThreshVal').textContent = e.target.value + ' dB';
+    if (compNode) compNode.threshold.value = parseFloat(e.target.value);
+  });
+  document.getElementById('compRatio').addEventListener('input', e => {
+    document.getElementById('compRatioVal').textContent = e.target.value + ':1';
+    if (compNode) compNode.ratio.value = parseFloat(e.target.value);
+  });
+  document.getElementById('compRelease').addEventListener('input', e => {
+    document.getElementById('compRelVal').textContent = e.target.value + ' s';
+    if (compNode) compNode.release.value = parseFloat(e.target.value);
+  });
+
+  document.getElementById('limiterCeil').addEventListener('input', e => {
+    document.getElementById('limiterCeilVal').textContent = e.target.value + ' dBFS';
+    if (limiterNode) limiterNode.threshold.value = parseFloat(e.target.value);
+  });
+  document.getElementById('limiterRelSelect').addEventListener('change', e => {
+    if (limiterNode) limiterNode.release.value = parseFloat(e.target.value);
+  });
+
+  document.getElementById('ironDrive').addEventListener('input', e => {
+    document.getElementById('ironDriveVal').textContent = e.target.value + '%';
+    if (waveshaperNode) {
+      waveshaperNode.curve = makeDistortionCurve(parseFloat(e.target.value));
+    }
+  });
+
+  document.getElementById('railSag').addEventListener('input', e => {
+    document.getElementById('railSagVal').textContent = e.target.value + '%';
+  });
+
+  document.getElementById('consoleSizeSelect').addEventListener('change', e => {
+    document.getElementById('consoleSizeVal').textContent = e.target.options[e.target.selectedIndex].text.split(' ')[0] + ' Channels';
+  });
+
+  document.getElementById('crosstalkSelect').addEventListener('change', e => {
+    document.getElementById('crosstalkVal').textContent = e.target.value === 'off' ? 'Off' : 'Active';
+  });
+
+  // Track 3: MicroCOM Intercom Talkback & Live IFB Ducking
+  const pttButtons = document.querySelectorAll('.btn-ptt');
+  const ifbStatus = document.getElementById('ifbStatus');
+
+  pttButtons.forEach(btn => {
+    const dest = btn.getAttribute('data-dest');
+    const led = document.getElementById('led-' + dest);
+
+    // Push to talk: mousedown/touchstart
+    const startTalk = () => {
+      btn.classList.add('latched');
+      if (led) led.classList.add('active');
+      if (ifbDuckingGain && audioCtx) {
+        // Duck program audio by -20 dB (gain to 0.1) smoothly
+        ifbDuckingGain.gain.setTargetAtTime(0.1, audioCtx.currentTime, 0.03);
+      }
+      ifbStatus.textContent = 'TALKBACK ENGAGED (-20 dB DUCK)';
+      ifbStatus.style.color = 'var(--accent-red)';
+    };
+
+    const stopTalk = () => {
+      btn.classList.remove('latched');
+      if (led) led.classList.remove('active');
+      if (ifbDuckingGain && audioCtx) {
+        // Restore program audio smoothly
+        ifbDuckingGain.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.1);
+      }
+      ifbStatus.textContent = 'IDLE (0 dB)';
+      ifbStatus.style.color = 'var(--accent-green)';
+    };
+
+    btn.addEventListener('mousedown', startTalk);
+    btn.addEventListener('mouseup', stopTalk);
+    btn.addEventListener('mouseleave', stopTalk);
+    btn.addEventListener('touchstart', (e) => { e.preventDefault(); startTalk(); });
+    btn.addEventListener('touchend', (e) => { e.preventDefault(); stopTalk(); });
+  });
+
+  // VU Meter Rendering Loop
+  function startMeterAnimation() {
+    const dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+
+    function draw() {
+      animationId = requestAnimationFrame(draw);
+      analyserNode.getByteTimeDomainData(dataArray);
+
+      // Calculate RMS
+      let sum = 0;
+      for (let i = 0; i < dataArray.length; i++) {
+        const val = (dataArray[i] - 128) / 128;
+        sum += val * val;
+      }
+      const rms = Math.sqrt(sum / dataArray.length);
+      const db = rms > 0.0001 ? 20 * Math.log10(rms) : -60;
+
+      // Read Gain Reduction from compNode
+      const gr = compNode ? compNode.reduction : 0;
+      document.getElementById('grReadout').textContent = (gr ? gr.toFixed(1) : '0.0') + ' dB';
+      document.getElementById('outReadout').textContent = (db > -60 ? db.toFixed(1) : '-inf') + ' dBFS';
+
+      // 4-141 Dynamic Power Rail Sag Modulation
+      const sagAmount = parseFloat(document.getElementById('railSag').value) / 100;
+      if (railSagGain && audioCtx) {
+        const targetSag = 1.0 - (rms * 1.5 * sagAmount);
+        const clampedSag = Math.max(0.65, Math.min(1.0, targetSag));
+        currentSag += (clampedSag - currentSag) * 0.18;
+        railSagGain.gain.setValueAtTime(currentSag, audioCtx.currentTime);
+      }
+
+      // Draw Retro VU Meter
+      vuCtx.clearRect(0, 0, vuCanvas.width, vuCanvas.height);
+
+      // Faceplate Arch
+      vuCtx.fillStyle = '#f8f6e8';
+      vuCtx.fillRect(0, 0, vuCanvas.width, vuCanvas.height);
+
+      // Arc markings
+      vuCtx.strokeStyle = '#222';
+      vuCtx.lineWidth = 2;
+      vuCtx.beginPath();
+      vuCtx.arc(110, 100, 75, -Math.PI * 0.85, -Math.PI * 0.15);
+      vuCtx.stroke();
+
+      // Red over-zero zone
+      vuCtx.strokeStyle = '#d9383a';
+      vuCtx.lineWidth = 3;
+      vuCtx.beginPath();
+      vuCtx.arc(110, 100, 75, -Math.PI * 0.35, -Math.PI * 0.15);
+      vuCtx.stroke();
+
+      // Target Angle based on DB (-30 to +3)
+      const clampedDb = Math.max(-30, Math.min(3, db + 18)); // offset to center around 0VU
+      const targetAngle = -Math.PI * 0.85 + ((clampedDb + 30) / 33) * (Math.PI * 0.70);
+      currentNeedleAngle += (targetAngle - currentNeedleAngle) * 0.25; // damping ballistics
+
+      // Draw Needle
+      vuCtx.save();
+      vuCtx.translate(110, 100);
+      vuCtx.rotate(currentNeedleAngle);
+      vuCtx.strokeStyle = '#1e1e1e';
+      vuCtx.lineWidth = 2;
+      vuCtx.beginPath();
+      vuCtx.moveTo(0, 0);
+      vuCtx.lineTo(0, -70);
+      vuCtx.stroke();
+      vuCtx.restore();
+
+      // Pivot Cap
+      vuCtx.fillStyle = '#222';
+      vuCtx.beginPath();
+      vuCtx.arc(110, 100, 8, 0, Math.PI * 2);
+      vuCtx.fill();
+
+      // VU Label
+      vuCtx.fillStyle = '#555';
+      vuCtx.font = 'bold 9px monospace';
+      vuCtx.fillText('WARD-BECK VU', 75, 40);
+    }
+    draw();
+  }
+</script>
+</body>
+</html>
