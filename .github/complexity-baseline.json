@@ -1,0 +1,11 @@
+{
+ "ruff C901 | build and deploy.py | main": [
+  20
+ ],
+ "ruff C901 | build and deploy.py | step3_deploy_plugins": [
+  13
+ ],
+ "ruff C901 | web/server.py | get_soundcard_devices": [
+  11
+ ]
+}
